@@ -1105,7 +1105,8 @@ async function generate(){
   render(); toast(others.length ? `${others.length+1}개 탭(${D.subjects.some(x=>x.cc)?'교과·창체':'과목'}) 평어를 모두 만들었어요. 탭을 눌러 보세요` : `${s.name} ${rows.length}명 평어를 만들었어요`);
 }
 $('genBtn').onclick = generate;
-new IntersectionObserver(([e]) => { const down = !e.isIntersecting && e.boundingClientRect.top < 0; document.body.classList.toggle('scrolled', down); $('tool').classList.toggle('compact', down && innerWidth>720); }, {rootMargin:`-${58+12}px 0px 0px 0px`}).observe($('toolSentinel'));
+// 휠로 천천히 내리면 기준선(위에서 70px)을 넘는 순간 한 번만 불리므로 0이 아니라 기준선과 비교한다 (12/1: 0과 비교해 휠 스크롤에선 한 줄로 안 줄던 버그)
+new IntersectionObserver(([e]) => { const down = !e.isIntersecting && e.boundingClientRect.top < (e.rootBounds ? e.rootBounds.top + 1 : 71); document.body.classList.toggle('scrolled', down); $('tool').classList.toggle('compact', down && innerWidth>720); }, {rootMargin:`-${58+12}px 0px 0px 0px`}).observe($('toolSentinel'));
 new ResizeObserver(() => { document.documentElement.style.setProperty('--toolh', $('tool').offsetHeight + 'px'); document.documentElement.style.setProperty('--toolw', $('tool').offsetWidth + 'px'); }).observe($('tool'));
 new ResizeObserver(() => document.documentElement.style.setProperty('--tabsh', $('tabs').offsetHeight + 'px')).observe($('tabs'));
 $('numIn').onchange = e => { if(running){ e.target.value=S.num; return; } S.num=Math.max(1,Math.min(40,+e.target.value||S.num)); if(S.gen) S.gen={}; save(); render(); };
