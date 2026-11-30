@@ -1,0 +1,142 @@
+// 나이스 화면(모든 프레임)에서 돈다. 선생님이 누른 칸(1번 학생)부터 번호 차례로 평어를 넣고 Tab으로 다음 학생 칸으로 간다.
+// 저장은 하지 않는다. 평어는 확장 저장소에서 받기만 하고 밖으로 보내지 않는다.
+(() => {
+  if (window.__pyFiller) return; window.__pyFiller = true;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  let stop = false, running = false;
+
+  const isVisible = el => { const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden'; };
+  const isText = el => {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.tagName === 'TEXTAREA') return !el.disabled;
+    if (el.tagName === 'INPUT') { const t = (el.type || 'text').toLowerCase(); return ['text', 'search', ''].includes(t) && !el.disabled; }
+    return el.isContentEditable || el.getAttribute('role') === 'textbox';
+  };
+  const CELL = 'td, [role="gridcell"], [role="cell"], [class*="cl-grid-cell"]';
+  const cellOf = el => el && el.closest ? el.closest(CELL) : null;
+  // 지금 포커스된 글 칸. 칸(td)만 잡혀 있으면 그 안의 입력창을 찾는다
+  function focused() {
+    const a = document.activeElement;
+    if (!a || a === document.body) return null;
+    if (isText(a) && isVisible(a) && !(a.readOnly)) return a;
+    const c = cellOf(a) || (a.matches && a.matches(CELL) ? a : null);
+    if (c) { const i = c.querySelector('textarea, input[type="text"], input:not([type]), [contenteditable="true"]'); if (i && isVisible(i) && !i.readOnly) { i.focus(); return i; } }
+    return null;
+  }
+  const valueOf = el => el.isContentEditable ? el.textContent : el.value;
+  function rowKey(el) {
+    const r = el.closest('tr, [role="row"], [class*="cl-grid-row"]');
+    return r || Math.round((cellOf(el) || el).getBoundingClientRect().top);
+  }
+  const leftOf = el => Math.round((cellOf(el) || el).getBoundingClientRect().left);
+
+  function key(target, k, code, kc, shift) {
+    for (const type of ['keydown', 'keypress', 'keyup'])
+      target.dispatchEvent(new KeyboardEvent(type, { key: k, code, keyCode: kc, which: kc, shiftKey: !!shift, bubbles: true, cancelable: true, view: window }));
+  }
+  function write(el, text) {
+    el.focus();
+    if (el.isContentEditable) {
+      document.execCommand('selectAll', false, null);
+      if (!(document.execCommand('insertText', false, text) && el.textContent === text)) {
+        el.textContent = text; el.dispatchEvent(new InputEvent('input', { bubbles: true, data: text }));
+      }
+    } else {
+      el.select && el.select();
+      // 사람이 친 것처럼 insertText부터 (그리드가 입력 이벤트를 듣는 경우), 안 되면 값을 바로 넣고 이벤트를 보냄
+      if (!(document.execCommand('insertText', false, text) && el.value === text)) {
+        const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+        Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, text);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  // 다음 학생 칸: Tab을 눌러 가며 "다른 줄, 같은 열의 글 칸"에 닿을 때까지 (tabs>0이면 그 횟수만큼)
+  async function next(prev, col, tabs, wait) {
+    const pr = rowKey(prev), maxTry = tabs > 0 ? tabs : 8;
+    for (let k = 0; k < maxTry; k++) {
+      const t = document.activeElement && document.activeElement !== document.body ? document.activeElement : prev;
+      const before = t;
+      key(t, 'Tab', 'Tab', 9);
+      await sleep(wait);
+      if (document.activeElement === before) {   // Tab 이벤트로 안 움직이면 다음 포커스 가능한 칸으로 직접
+        const all = [...document.querySelectorAll('input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])')].filter(isVisible);
+        const i = all.indexOf(before); if (i >= 0 && all[i + 1]) { all[i + 1].focus(); await sleep(60); }
+      }
+      if (tabs > 0 && k < tabs - 1) continue;
+      for (let w = 0; w < 6; w++) {   // 칸에 들어가면 입력창이 늦게 열릴 수 있음
+        const f = focused();
+        if (f && f !== prev && rowKey(f) !== pr && (tabs > 0 || Math.abs(leftOf(f) - col) < 12)) return f;
+        await sleep(80);
+      }
+    }
+    return null;
+  }
+
+  function banner() {
+    let b = document.getElementById('__pyBanner');
+    if (!b) {
+      b = document.createElement('div'); b.id = '__pyBanner';
+      b.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483647;background:#1b1b1f;color:#fff;font:600 14px/1.5 "Malgun Gothic",sans-serif;padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:360px';
+      document.documentElement.appendChild(b);
+    }
+    return b;
+  }
+  function show(html, done) {
+    const b = banner();
+    b.innerHTML = html + (done ? '<div style="margin-top:8px;text-align:right"><button id="__pyClose" style="border:0;border-radius:8px;padding:5px 12px;font:inherit;cursor:pointer">닫기</button></div>'
+      : '<div style="margin-top:8px;text-align:right"><button id="__pyStop" style="border:0;border-radius:8px;padding:5px 12px;font:inherit;cursor:pointer;background:#ffcf4a">멈추기 (Esc)</button></div>');
+    const s = b.querySelector('#__pyStop'); if (s) s.onclick = () => { stop = true; };
+    const c = b.querySelector('#__pyClose'); if (c) c.onclick = () => b.remove();
+  }
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && running) stop = true; }, true);
+
+  async function run(job) {
+    const { label, list, mode, tabs, limit, wait = 160 } = job;   // list: [{n, text}] 번호 차례, text 없으면 건너뜀
+    let el = focused();
+    running = true; stop = false;
+    const col = leftOf(el), res = { done: 0, skipFull: 0, skipNone: 0, check: [], stoppedAt: null };
+    const todo = limit ? list.slice(0, limit) : list;
+    for (let k = 0; k < todo.length; k++) {
+      const { n, text } = todo[k];
+      show(`평어 도우미 → 나이스 · ${esc(label)}<br>${n}번 넣는 중 · ${k + 1}/${todo.length}`);
+      if (stop) { res.stoppedAt = n; break; }
+      const old = valueOf(el) || '';
+      if (!text) res.skipNone++;
+      else if (mode === 'empty' && old.trim()) res.skipFull++;
+      else {
+        const v = mode === 'append' && old.trim() ? old.replace(/\s+$/, '') + ' ' + text : text;
+        write(el, v); res.done++;
+        el.__pyWant = v.slice(0, 12);
+      }
+      const prevCell = cellOf(el), want = el.__pyWant; el.__pyWant = null;
+      if (k === todo.length - 1) { key(el, 'Tab', 'Tab', 9); await sleep(wait); }   // 마지막 학생도 Tab으로 값을 확정
+      else {
+        const nx = await next(el, col, tabs, wait);
+        if (!nx) { res.stoppedAt = n + 1; res.error = `${n + 1}번 학생 칸을 찾지 못해 멈췄어요. 그 칸을 누르고 시작 번호를 ${n + 1}로 해서 다시 하세요.`; break; }
+        el = nx;
+      }
+      if (want && prevCell && !(prevCell.innerText || '').replace(/\s/g, '').includes(want.replace(/\s/g, '')) && !(valueOf(prevCell.querySelector('textarea,input') || {}) || '').includes(want))
+        res.check.push(n);   // 칸 밖으로 나온 뒤 글이 안 보이면 확인 필요
+    }
+    running = false;
+    const lines = [`<b>${esc(label)}</b> 넣기 ${res.stoppedAt && !res.error ? '멈춤' : '끝'}`, `넣음 ${res.done}명` + (res.skipFull ? ` · 이미 글 있어 건너뜀 ${res.skipFull}명` : '') + (res.skipNone ? ` · 평어 없음 ${res.skipNone}명` : '')];
+    if (res.check.length) lines.push(`⚠ 들어갔는지 확인: ${res.check.join(', ')}번`);
+    if (res.error) lines.push('⚠ ' + esc(res.error));
+    lines.push('화면에서 확인한 뒤 나이스 [저장]을 직접 누르세요.');
+    show(lines.join('<br>'), true);
+    chrome.storage.local.set({ lastRun: { ...res, label, at: Date.now() } });
+  }
+
+  chrome.runtime.onMessage.addListener((m, _s, reply) => {
+    if (!m || m.type !== 'PY_FILL') return false;
+    if (running) { reply({ busy: true }); return false; }
+    // 이 프레임에 누른 "표 안의" 글 칸이 없으면 답하지 않음 (다른 프레임 몫. 메뉴 검색창 같은 데 잘못 넣지 않게 표 칸만)
+    const f = focused(); if (!f || !cellOf(f)) return false;
+    reply({ started: true, frame: location.href });
+    run(m.job);
+    return false;
+  });
+})();

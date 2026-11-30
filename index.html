@@ -440,8 +440,9 @@ body.scrolled .appbar{position:relative}
 .ccsel.own{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
 .ccauto{font-size:12px;color:var(--sub);margin-top:3px}
 .focus .ccmx{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
-.tool.compact #xlsBtn{display:none}
-@media (max-width:720px){ .sb[data-k="3"]{flex-wrap:wrap} .sb[data-k="3"] #xlsBtn{flex:0 0 58%;margin-left:auto} }
+.sub3{display:flex;gap:2px;margin-top:-2px}
+.tool.compact .sub3{display:none}
+@media (max-width:720px){ .sb[data-k="3"]{flex-wrap:wrap} .sb[data-k="3"] .sub3{flex:1 0 100%;justify-content:flex-end} }
 .tabs .tsep{width:1px;align-self:stretch;background:var(--line2);margin:8px 2px;flex:none}
 /* 스크롤해도 과목 탭이 위에 붙어 있게 (11/27 사용자) */
 .tabs{position:sticky;top:var(--ab);z-index:16;box-shadow:0 6px 12px -10px rgba(0,0,0,.25)}
@@ -574,7 +575,7 @@ body.scrolled .tab .pbar{bottom:4px}
       <div class="stepbtns" id="flow">
         <div class="sb" data-k="1"><span class="sl"><i>1</i><em>◎○△ 넣기 <small>표에서 누르거나 파일을 끌어다 놓기</small></em></span><button class="btn" id="neisBtn" title="나이스 [교과평가(교과별)] 엑셀을 여러 과목·여러 반 한꺼번에 골라 넣으면 알아서 채워요. 표에서 직접 눌러도 돼요"><svg><use href="#i-up"/></svg>나이스 파일로 한 번에 넣기</button><input type="file" id="neisFile" accept=".xlsx,.xls" multiple hidden></div>
         <div class="sb" data-k="2"><span class="sl"><i>2</i><em>평어 만들기</em></span><button class="btn primary" id="genBtn"><svg><use href="#i-play"/></svg>평어 만들기</button></div>
-        <div class="sb" data-k="3"><span class="sl"><i>3</i><em>복사해 나이스에</em></span><button class="btn" id="copyAll" title="평어만 번호 차례로 한 줄씩 복사해요. 나이스 학기말종합의견의 첫 학생 칸에 붙여 넣으세요 (평어가 없는 번호는 건너뜀)"><svg><use href="#i-copy"/></svg>이 과목 평어 복사</button><button class="btn ghost small" id="xlsBtn" title="만든 탭(교과·창체)마다 시트 하나로 번호·평어를 엑셀로 받아요. 나이스 입력 도우미(크롬 확장)에 넣을 때 써요. 이름은 들어가지 않아요"><svg><use href="#i-up"/></svg>엑셀로 받기</button></div>
+        <div class="sb" data-k="3"><span class="sl"><i>3</i><em>복사해 나이스에</em></span><button class="btn" id="copyAll" title="평어만 번호 차례로 한 줄씩 복사해요. 나이스 학기말종합의견의 첫 학생 칸에 붙여 넣으세요 (평어가 없는 번호는 건너뜀)"><svg><use href="#i-copy"/></svg>이 과목 평어 복사</button><span class="sub3"><button class="btn ghost small" id="xlsBtn" title="만든 탭(교과·창체)마다 시트 하나로 번호·평어를 엑셀로 받아요. 나이스 입력 도우미(크롬 확장)에 넣을 때 써요. 이름은 들어가지 않아요"><svg><use href="#i-up"/></svg>엑셀로 받기</button><button class="btn ghost small" id="neisSendBtn" title="만든 평어를 '평어 도우미 → 나이스' 크롬 확장에 보내요. 나이스 화면에서 확장 버튼을 눌러 번호 차례로 넣어요 (저장은 직접)"><svg><use href="#i-play"/></svg>나이스로 보내기</button></span></div>
         <button class="btn ghost small" id="resetBtn" title="이 과목의 ◎○△와 평어를 비워요"><svg><use href="#i-reset"/></svg>초기화</button>
       </div>
       <div class="focus" id="focus"></div>
@@ -1114,20 +1115,40 @@ $('skipBtn').onclick = () => { if(running) running.skip=true; };
 // 나이스 [학기말종합의견] 화면은 반/번호·성명이 이미 줄마다 있어서 평어 칸만 붙이면 된다 (11/27 나이스 화면 확인). 평어만 번호 차례로 한 줄씩
 $('copyAll').onclick = () => { const {pick}=assign(); const L=[], nos=[]; for(let n=1;n<=S.num;n++){ const t=textOf(n,pick); if(t){ L.push(t); nos.push(n); } } copy(L.join('\n'), isCC() ? `${S.subj} 평어 ${L.length}명을 번호 차례로 복사했어요. 나이스 창체에서는 1학기 기록 뒤에 이어 붙이세요` : `${S.subj} 평어 ${L.length}명(${nos[0]}~${nos[nos.length-1]}번, 빈 번호 건너뜀)을 복사했어요. 나이스 학기말종합의견에서 첫 학생 칸을 누르고 붙여 넣으세요`); };
 /* 나이스 입력 도구(크롬 확장)에 넣을 엑셀: 만든 탭마다 시트 하나, 번호·평어 (이름 없음) */
-$('xlsBtn').onclick = async () => {
-  try{ await loadXLSX(); }catch(e){ toast('엑셀 도구를 못 불러왔어요'); return; }
-  const keep=S.subj, wb=XLSX.utils.book_new(); let k=0;
+// 만든 탭마다 {name, cc, rows:[{n,text}]} (엑셀·나이스 확장 공용)
+function exportTabs(){
+  const keep=S.subj, out=[];
   for(const sj of D.subjects){
     if(ME.mode==='전담' && sj.name!==ME.subj) continue;
     if(!(S.gen&&S.gen[sj.name])) continue;
-    S.subj=sj.name; const {pick}=assign(), rows=[['번호','평어']];
-    for(let n=1;n<=S.num;n++){ const t=textOf(n,pick); if(t) rows.push([n,t]); }
-    if(rows.length>1){ const ws=XLSX.utils.aoa_to_sheet(rows); ws['!cols']=[{wch:6},{wch:120}]; XLSX.utils.book_append_sheet(wb, ws, sj.name.replace(/[\\\/?*\[\]:]/g,'')); k++; }
+    S.subj=sj.name; const {pick}=assign(), rows=[];
+    for(let n=1;n<=S.num;n++){ const t=textOf(n,pick); if(t) rows.push({n,text:t}); }
+    if(rows.length) out.push({name:sj.name, cc:!!sj.cc, rows});
   }
-  S.subj=keep;
+  S.subj=keep; selCache={key:'',v:null};
+  return out;
+}
+$('xlsBtn').onclick = async () => {
+  try{ await loadXLSX(); }catch(e){ toast('엑셀 도구를 못 불러왔어요'); return; }
+  const wb=XLSX.utils.book_new(), tabs=exportTabs(); let k=0;
+  for(const t of tabs){ const ws=XLSX.utils.aoa_to_sheet([['번호','평어'], ...t.rows.map(r=>[r.n,r.text])]); ws['!cols']=[{wch:6},{wch:120}]; XLSX.utils.book_append_sheet(wb, ws, t.name.replace(/[\\\/?*\[\]:]/g,'')); k++; }
   if(!k){ toast('먼저 평어 만들기를 눌러 주세요'); return; }
   XLSX.writeFile(wb, `평어 ${G}-${S.cls}${ME.mode==='전담'?' '+ME.subj:''}.xlsx`);
   toast(`${k}개 탭을 엑셀로 받았어요 (시트마다 번호·평어)`);
+};
+/* 나이스로 보내기: 전용 크롬 확장(extension/)이 이 컴퓨터 크롬 저장소에만 받아 둔다. 나이스 화면에서 확장 버튼으로 넣음 (12/1) */
+let extReady=false, neisT=0;
+addEventListener('message', e => {
+  if(e.source!==window || !e.data) return;
+  if(e.data.type==='PY_EXT_READY') extReady=true;
+  if(e.data.type==='PY_NEIS_SAVED'){ clearTimeout(neisT); toast(`${e.data.tabs}개 탭을 확장에 보냈어요. 나이스에서 1번 학생 칸을 누르고 확장 버튼 → [넣기]`); }
+});
+$('neisSendBtn').onclick = () => {
+  const tabs=exportTabs();
+  if(!tabs.length){ toast('먼저 평어 만들기를 눌러 주세요'); return; }
+  if(!extReady){ window.open('neis.html','_blank'); toast('평어 도우미 → 나이스 확장을 먼저 설치해 주세요 (설치 안내를 열었어요)'); return; }
+  window.postMessage({type:'PY_NEIS_EXPORT', payload:{grade:G, cls:S.cls, num:S.num, tabs}}, location.origin);
+  neisT=setTimeout(()=>toast('확장이 대답하지 않아요. 이 페이지를 새로고침한 뒤 다시 눌러 주세요'), 1500);
 };
 
 /* ---- 학년 고르기: 학년마다 데이터 파일·저장을 따로 ---- */

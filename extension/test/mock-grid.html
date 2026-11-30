@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>grid</title>
+<style>
+body{font:13px "Malgun Gothic",sans-serif;margin:8px}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #bbb;padding:4px 6px;vertical-align:top}
+td.cl-grid-cell.ed{width:55%;min-height:20px;cursor:text}
+td.cl-grid-cell.ed2{width:15%}
+td textarea,td input{width:100%;box-sizing:border-box;font:inherit}
+</style></head>
+<body>
+<table id="g"><thead><tr><th>번호</th><th>성명</th><th>특기사항</th><th>비고</th></tr></thead><tbody></tbody></table>
+<script>
+// 1~25번. 3·4번은 1학기 글이 이미 있음. 칸에 포커스 → 입력창 열림, 입력창에서 Tab(keydown) → 값 확정 후 다음 칸
+const N = 25, pre = { 3: '1학기에 학급임원선거에 성실히 참여함.', 4: '1학기 인권교육에 참여함.' };
+const tb = document.querySelector('#g tbody');
+for (let n = 1; n <= N; n++) {
+  tb.insertAdjacentHTML('beforeend', `<tr class="cl-grid-row" data-r="${n}"><td>${n}</td><td>학생${n}</td><td class="cl-grid-cell ed" tabindex="0" data-v="${pre[n] || ''}">${pre[n] || ''}</td><td class="cl-grid-cell ed2" tabindex="0" data-v=""></td></tr>`);
+}
+const cells = [...document.querySelectorAll('td.cl-grid-cell')];
+function open(td) {
+  if (td.querySelector('textarea,input')) return td.querySelector('textarea,input');
+  const isMain = td.classList.contains('ed');
+  const e = document.createElement(isMain ? 'textarea' : 'input');
+  e.value = td.dataset.v; td.textContent = ''; td.appendChild(e);
+  setTimeout(() => e.focus(), 30);   // 실제 그리드처럼 입력창이 조금 늦게 열림
+  e.addEventListener('keydown', ev => {
+    if (ev.key !== 'Tab') return;
+    ev.preventDefault();
+    td.dataset.v = e.value; e.remove(); td.textContent = td.dataset.v;   // 확정
+    const i = cells.indexOf(td), nx = cells[i + (ev.shiftKey ? -1 : 1)];
+    if (nx) { nx.focus(); open(nx); }
+  });
+  return e;
+}
+cells.forEach(td => { td.addEventListener('focus', () => open(td)); td.addEventListener('click', () => open(td)); });
+// 시험 결과를 꺼내 보는 용도
+window.result = () => cells.filter(c => c.classList.contains('ed')).map(c => c.dataset.v);
+window.side = () => cells.filter(c => c.classList.contains('ed2')).map(c => c.dataset.v);
+</script>
+</body></html>

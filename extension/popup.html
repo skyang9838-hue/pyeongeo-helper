@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>평어 도우미 → 나이스</title>
+<style>
+:root{--ink:#1b1b1f;--sub:#6b6b73;--line:#e3e1da;--acc:#2f6f4e;--warn:#b5481f}
+body{margin:0;width:340px;font:14px/1.5 "Pretendard","Malgun Gothic",sans-serif;color:var(--ink);background:#fbfaf6}
+header{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:800}
+header small{display:block;font-weight:500;color:var(--sub);font-size:12px}
+main{padding:12px 14px;display:grid;gap:10px}
+label.f{display:grid;gap:4px;font-size:12px;font-weight:700;color:var(--sub)}
+select,input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 4px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.hint{font-size:12px;color:var(--sub);background:#f1efe8;border-radius:8px;padding:8px 10px}
+.hint b{color:var(--ink)}
+#go{border:0;border-radius:10px;padding:10px;font:inherit;font-weight:800;background:var(--acc);color:#fff;cursor:pointer}
+#go:disabled{opacity:.4;cursor:default}
+#msg{font-size:13px;min-height:1em}
+#msg.w{color:var(--warn)}
+.empty{padding:16px 14px;color:var(--sub)}
+details{font-size:12px;color:var(--sub)}
+</style></head>
+<body>
+<header>평어 도우미 → 나이스<small id="src">평어를 아직 안 받았어요</small></header>
+<div class="empty" id="none" hidden>평어 도우미에서 <b>평어 만들기</b> 뒤 <b>[나이스로 보내기]</b>를 누르세요. 평어는 이 컴퓨터 크롬 안에만 저장돼요.</div>
+<main id="main" hidden>
+  <label class="f">넣을 것<select id="tab"></select></label>
+  <div><div class="f" style="font-size:12px;font-weight:700;color:var(--sub);margin-bottom:4px">칸에 글이 이미 있으면</div>
+    <div class="seg" id="mode"><button data-m="empty">건너뛰기</button><button data-m="append">뒤에 이어쓰기</button><button data-m="over">덮어쓰기</button></div></div>
+  <div class="row">
+    <label class="f">시작 번호<input id="from" type="number" min="1" value="1"></label>
+    <label class="f">몇 명<select id="limit"><option value="2">2명만 (시험)</option><option value="0" selected>끝까지</option></select></label>
+  </div>
+  <div class="hint" id="guide"></div>
+  <button id="go">넣기</button>
+  <div id="msg"></div>
+  <details><summary>고급: 다음 학생까지 Tab 수</summary>
+    <div class="row" style="margin-top:6px"><label class="f">Tab 수 (0 = 자동으로 찾기)<input id="tabs" type="number" min="0" max="10" value="0"></label>
+    <label class="f">칸마다 기다림(ms)<input id="wait" type="number" min="80" max="1500" value="160"></label></div>
+  </details>
+</main>
+<script src="popup.js"></script>
+</body></html>
