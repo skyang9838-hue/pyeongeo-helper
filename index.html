@@ -455,6 +455,19 @@ body.scrolled .tab .pbar{bottom:4px}
   body.scrolled .tool{top:var(--tabsh,0px);border-top-left-radius:0;border-top-right-radius:0}
   body.scrolled .g thead th{top:calc(var(--tabsh,0px) + var(--toolh,0px) - 1px)}
 }
+/* 넓은 화면: 내리면 만들기·복사 버튼을 과목 탭 줄 오른쪽 끝에 붙여 고정 영역을 한 줄로 (12/1 사용자: 학교 모니터에서 위가 너무 큼) */
+@media (min-width:1000px){
+  body.scrolled .tool.compact{top:0;margin-left:auto;width:max-content;max-width:60%;height:var(--tabsh,48px);padding:0 8px!important;z-index:17;
+    background:var(--paper);border:0;border-left:1px solid var(--line);box-shadow:none;border-radius:0}
+  body.scrolled .tool.compact .trow{display:none}
+  body.scrolled .tool.compact .stepbtns{margin-left:0}
+  body.scrolled .tool.compact .btn{padding-top:5px;padding-bottom:5px;font-size:14px}
+  body.scrolled .tabs{padding-right:calc(var(--toolw,0px) + 8px)}
+  body.scrolled .tab{flex:1 1 auto;min-width:0;padding:6px 10px 9px}
+  body.scrolled .tab .cnt{display:none}
+  body.scrolled .tab .pbar{left:8px;right:8px}
+  body.scrolled .g thead th{top:calc(var(--tabsh,0px) - 1px)}
+}
 /* 나이스 파일 몽땅 넣기 창 (11/19 사용자) */
 .dlg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
 .dlg-card{background:var(--paper);color:var(--ink);border-radius:var(--r3);max-width:580px;width:100%;padding:24px;position:relative;box-shadow:0 20px 60px -20px rgba(0,0,0,.5);max-height:90vh;overflow:auto}
@@ -1093,7 +1106,7 @@ async function generate(){
 }
 $('genBtn').onclick = generate;
 new IntersectionObserver(([e]) => { const down = !e.isIntersecting && e.boundingClientRect.top < 0; document.body.classList.toggle('scrolled', down); $('tool').classList.toggle('compact', down && innerWidth>720); }, {rootMargin:`-${58+12}px 0px 0px 0px`}).observe($('toolSentinel'));
-new ResizeObserver(() => document.documentElement.style.setProperty('--toolh', $('tool').offsetHeight + 'px')).observe($('tool'));
+new ResizeObserver(() => { document.documentElement.style.setProperty('--toolh', $('tool').offsetHeight + 'px'); document.documentElement.style.setProperty('--toolw', $('tool').offsetWidth + 'px'); }).observe($('tool'));
 new ResizeObserver(() => document.documentElement.style.setProperty('--tabsh', $('tabs').offsetHeight + 'px')).observe($('tabs'));
 $('numIn').onchange = e => { if(running){ e.target.value=S.num; return; } S.num=Math.max(1,Math.min(40,+e.target.value||S.num)); if(S.gen) S.gen={}; save(); render(); };
 $('skipBtn').onclick = () => { if(running) running.skip=true; };
