@@ -1,22 +1,50 @@
 {
   "manifest_version": 3,
   "name": "평어 도우미 → 나이스",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "성적 평어 도우미에서 만든 평어를 나이스 입력칸에 번호 차례로 넣습니다. 저장은 선생님이 직접 누릅니다. 평어는 이 컴퓨터 크롬 안에만 두고 밖으로 보내지 않습니다.",
-  "permissions": ["storage"],
-  "action": { "default_popup": "popup.html", "default_title": "평어 도우미 → 나이스" },
-  "icons": { "128": "icon128.png" },
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "평어 도우미 → 나이스"
+  },
+  "icons": {
+    "128": "icon128.png"
+  },
   "content_scripts": [
     {
-      "matches": ["https://skyang9838-hue.github.io/pyeongeo-helper/*", "http://localhost:8765/*"],
-      "js": ["bridge.js"],
+      "matches": [
+        "https://skyang9838-hue.github.io/pyeongeo-helper/*",
+        "http://localhost:8765/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
       "run_at": "document_idle"
     },
     {
-      "matches": ["https://*.neis.go.kr/*", "http://localhost:8765/extension/test/*"],
-      "js": ["filler.js"],
+      "matches": [
+        "https://*.neis.go.kr/*",
+        "http://localhost:8765/extension/test/*"
+      ],
+      "js": [
+        "filler.js"
+      ],
       "all_frames": true,
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.neis.go.kr/*"
+      ],
+      "js": [
+        "neis-main.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle",
+      "world": "MAIN"
     }
   ]
 }

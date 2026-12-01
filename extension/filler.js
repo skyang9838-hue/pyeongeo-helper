@@ -142,10 +142,34 @@
   const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   addEventListener('keydown', e => { if (e.key === 'Escape' && running) stop = true; }, true);
 
+  // 나이스 표(eXBuilder)면 표 데이터에 바로 넣는다 (neis-main.js가 본래 세계에서 처리). 아니면 아래 칸 옮겨 다니기 방식
+  function askMain(type, job, ms) {
+    return new Promise(res => {
+      const id = Math.random().toString(36).slice(2);
+      const on = e => { const m = e.data; if (e.source === window && m && m.src === 'py-main' && m.id === id) { removeEventListener('message', on); res(m); } };
+      addEventListener('message', on);
+      window.postMessage({ src: 'py-ext', type, id, job }, '*');
+      setTimeout(() => { removeEventListener('message', on); res(null); }, ms);
+    });
+  }
+  async function runGrid(job) {
+    const p = await askMain('PY_GRID_PROBE', null, 600); if (!p || !p.ok) return false;
+    show(`평어 도우미 → 나이스 · ${esc(job.label)}<br>넣는 중…`);
+    const r = await askMain('PY_GRID_FILL', job, 5000); if (!r || !r.ok) return false;
+    const res = r.res;
+    const lines = [`<b>${esc(job.label)}</b> 넣기 끝`, `넣음 ${res.done}명` + (res.skipFull ? ` · 이미 글 있어 건너뜀 ${res.skipFull}명` : '') + (res.skipNone ? ` · 평어 없음 ${res.skipNone}명` : '') + (res.lastSeen ? ` · ${res.lastSeen}번까지` : '')];
+    if (res.check.length) lines.push(`⚠ 들어갔는지 확인: ${res.check.join(', ')}번`);
+    lines.push('화면에서 확인한 뒤 나이스 [저장]을 직접 누르세요.');
+    show(lines.join('<br>'), true);
+    chrome.storage.local.set({ lastRun: { ...res, label: job.label, at: Date.now(), how: 'grid' } });
+    return true;
+  }
+
   async function run(job) {
+    running = true; stop = false;
+    try { if (await runGrid(job)) { running = false; return; } } catch (e) { }
     const { label, list, mode, tabs, limit, wait = 160 } = job;   // list: [{n, text}] 번호 차례, text 없으면 건너뜀
     let el = focused();
-    running = true; stop = false;
     const col = leftOf(el), res = { done: 0, skipFull: 0, skipNone: 0, check: [], stoppedAt: null };
     const todo = limit ? list.slice(0, limit) : list;
     const byNo = Object.fromEntries(list.map(x => [x.n, x.text])), lastNo = list.length ? list[list.length - 1].n : 0;

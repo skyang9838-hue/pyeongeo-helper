@@ -10,6 +10,6 @@ for cs in m['content_scripts']:
 out = os.path.join(R, 'pyeongeo-neis.zip')
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr('manifest.json', json.dumps(m, ensure_ascii=False, indent=2))
-    for f in ['bridge.js', 'filler.js', 'popup.html', 'popup.js', 'icon128.png']:
+    for f in ['bridge.js', 'filler.js', 'neis-main.js', 'popup.html', 'popup.js', 'icon128.png']:
         z.write(os.path.join(E, f), f)
 print('저장', os.path.abspath(out), m['version'])
