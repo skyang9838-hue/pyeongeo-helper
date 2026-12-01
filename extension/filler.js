@@ -28,6 +28,12 @@
     const r = el.closest('tr, [role="row"], [class*="cl-grid-row"]');
     return r || Math.round((cellOf(el) || el).getBoundingClientRect().top);
   }
+  // 줄 맨 앞의 학생 번호 (나이스 표 줄 글이 "4 김OO ..."로 시작). 못 읽으면 null
+  function rowNo(el) {
+    const r = el.closest('[role="row"], tr, [class*="cl-grid-row"]'); if (!r) return null;
+    const m = (r.innerText || '').trim().match(/^(?:\d+\s*반\s*)?(\d{1,2})(?:\s*번)?\s/);
+    return m ? +m[1] : null;
+  }
   const leftOf = el => Math.round((cellOf(el) || el).getBoundingClientRect().left);
 
   function key(target, k, code, kc, shift) {
@@ -67,7 +73,8 @@
       if (tabs > 0 && k < tabs - 1) continue;
       for (let w = 0; w < 6; w++) {   // 칸에 들어가면 입력창이 늦게 열릴 수 있음
         const f = focused();
-        if (f && f !== prev && rowKey(f) !== pr && (tabs > 0 || Math.abs(leftOf(f) - col) < 12)) return f;
+        // 나이스 표는 글 칸 하나가 줄을 옮겨 다닌다 → 같은 칸이어도 줄이 바뀌었으면 다음 학생
+        if (f && rowKey(f) !== pr && (tabs > 0 || Math.abs(leftOf(f) - col) < 12)) return f;
         await sleep(80);
       }
     }
@@ -99,8 +106,11 @@
     running = true; stop = false;
     const col = leftOf(el), res = { done: 0, skipFull: 0, skipNone: 0, check: [], stoppedAt: null };
     const todo = limit ? list.slice(0, limit) : list;
+    const byNo = Object.fromEntries(list.map(x => [x.n, x.text])), lastNo = list.length ? list[list.length - 1].n : 0;
     for (let k = 0; k < todo.length; k++) {
-      const { n, text } = todo[k];
+      // 줄에 적힌 번호를 읽어 그 번호의 평어를 넣는다 (전출로 번호가 빠져도 밀리지 않게). 못 읽으면 차례대로
+      const seen = rowNo(el), n = seen != null ? seen : todo[k].n, text = seen != null ? (byNo[seen] || '') : todo[k].text;
+      if (seen != null && seen > lastNo) break;
       show(`평어 도우미 → 나이스 · ${esc(label)}<br>${n}번 넣는 중 · ${k + 1}/${todo.length}`);
       if (stop) { res.stoppedAt = n; break; }
       const old = valueOf(el) || '';
@@ -115,7 +125,8 @@
       if (k === todo.length - 1) { key(el, 'Tab', 'Tab', 9); await sleep(wait); }   // 마지막 학생도 Tab으로 값을 확정
       else {
         const nx = await next(el, col, tabs, wait);
-        if (!nx) { res.stoppedAt = n + 1; res.error = `${n + 1}번 학생 칸을 찾지 못해 멈췄어요. 그 칸을 누르고 시작 번호를 ${n + 1}로 해서 다시 하세요.`; break; }
+        if (!nx && seen != null && seen >= lastNo) break;   // 마지막 번호까지 넣음
+        if (!nx) { res.stoppedAt = n + 1; res.error = seen != null ? `${n}번 다음 줄을 찾지 못해 멈췄어요. ${n}번이 마지막 학생이면 다 넣은 거예요. 아니면 다음 학생 칸을 누르고 다시 [넣기]를 누르세요.` : `${n + 1}번 학생 칸을 찾지 못해 멈췄어요. 그 칸을 누르고 시작 번호를 ${n + 1}로 해서 다시 하세요.`; break; }
         el = nx;
       }
       if (want && prevCell && !(prevCell.innerText || '').replace(/\s/g, '').includes(want.replace(/\s/g, '')) && !(valueOf(prevCell.querySelector('textarea,input') || {}) || '').includes(want))
