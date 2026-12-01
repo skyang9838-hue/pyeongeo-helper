@@ -70,11 +70,14 @@
   }
   // 나이스 표: Tab 키를 보내면 칸이 닫히고 포커스가 체크박스로 튀어 버린다(화면이 처음으로 돌아간 적도 있음).
   // 그래서 Tab 없이 "다음 번호 줄의 글 칸을 누르고 → 그 줄에 열린 글 칸에 포커스"로 옮긴다. 앞 칸 글은 칸을 떠날 때 확정된다.
+  const colCell = (row, col) => { const cells = [...row.querySelectorAll(CELL)].filter(isVisible); return cells.find(c => Math.abs(Math.round(c.getBoundingClientRect().left) - col) < 12) || cells[cells.length - 1]; };
   async function enterRow(no, col) {
+    const x0 = numRows().find(x => x.no === no); if (!x0) return null;
+    const c0 = colCell(x0.r, col), orig = c0 ? (c0.innerText || '').trim() : '';   // 들어가기 전 그 줄에 보이던 글
     for (let w = 0; w < 15; w++) {
       const x = numRows().find(x => x.no === no); if (!x) return null;
       const a = document.activeElement;
-      if (a && isText(a) && rowNo(a) === no) return a;
+      if (a && isText(a) && rowNo(a) === no) { a.__pyOrig = orig; await sleep(150); return a; }
       const ta = x.r.querySelector('textarea, input[type="text"], input:not([type])');
       if (ta && isVisible(ta)) ta.focus();
       else if (w % 4 === 0) {
@@ -152,9 +155,13 @@
       if (seen != null && seen > lastNo) break;
       show(`평어 도우미 → 나이스 · ${esc(label)}<br>${n}번 넣는 중 · ${k + 1}/${todo.length}`);
       if (stop) { res.stoppedAt = n; break; }
-      const old = valueOf(el) || '';
-      if (!text) res.skipNone++;
-      else if (mode === 'empty' && old.trim()) res.skipFull++;
+      // 나이스 표는 칸을 옮긴 직후 앞 학생 글이 칸에 남아 있다 → 줄에 원래 보이던 글을 기준으로 삼고, 건너뛸 때는 칸을 원래 글로 되돌린다
+      const orig = el.__pyOrig != null ? el.__pyOrig : null; el.__pyOrig = null;
+      const old = orig != null ? orig : (valueOf(el) || '');
+      const norm = v => (v || '').replace(/\s+/g, ' ').trim();
+      const restore = () => { if (orig != null && norm(valueOf(el)) !== norm(orig)) write(el, orig); };
+      if (!text) { res.skipNone++; restore(); }
+      else if (mode === 'empty' && old.trim()) { res.skipFull++; restore(); }
       else {
         const v = mode === 'append' && old.trim() ? old.replace(/\s+$/, '') + ' ' + text : text;
         write(el, v); res.done++;
