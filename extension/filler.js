@@ -59,7 +59,46 @@
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }
   // 다음 학생 칸: Tab을 눌러 가며 "다른 줄, 같은 열의 글 칸"에 닿을 때까지 (tabs>0이면 그 횟수만큼)
+  // 번호가 적힌 표(나이스): 다음 번호 줄의 같은 열 칸을 직접 누른다. 나이스 표는 가짜 Tab 키로는 다음 칸으로 안 간다
+  const ROW = '[role="row"], tr, [class*="cl-grid-row"]';
+  function numRows() { return [...document.querySelectorAll(ROW)].map(r => ({ r, no: rowNo(r.firstElementChild || r) })).filter(x => x.no != null && isVisible(x.r)); }
+  function tap(el) {
+    const rc = el.getBoundingClientRect(), x = rc.left + rc.width / 2, y = rc.top + Math.min(rc.height / 2, 20);
+    const t = document.elementFromPoint(x, y) || el, o = { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, button: 0 };
+    for (const ty of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'])
+      t.dispatchEvent(ty.startsWith('pointer') ? new PointerEvent(ty, { ...o, pointerId: 1, isPrimary: true }) : new MouseEvent(ty, o));
+  }
+  // 나이스 표: Tab 키를 보내면 칸이 닫히고 포커스가 체크박스로 튀어 버린다(화면이 처음으로 돌아간 적도 있음).
+  // 그래서 Tab 없이 "다음 번호 줄의 글 칸을 누르고 → 그 줄에 열린 글 칸에 포커스"로 옮긴다. 앞 칸 글은 칸을 떠날 때 확정된다.
+  async function enterRow(no, col) {
+    for (let w = 0; w < 15; w++) {
+      const x = numRows().find(x => x.no === no); if (!x) return null;
+      const a = document.activeElement;
+      if (a && isText(a) && rowNo(a) === no) return a;
+      const ta = x.r.querySelector('textarea, input[type="text"], input:not([type])');
+      if (ta && isVisible(ta)) ta.focus();
+      else if (w % 4 === 0) {
+        const cells = [...x.r.querySelectorAll(CELL)].filter(isVisible);
+        const cell = cells.find(c => Math.abs(Math.round(c.getBoundingClientRect().left) - col) < 12) || cells[cells.length - 1];
+        if (cell) tap(cell);
+      }
+      await sleep(100);
+    }
+    return null;
+  }
+  async function nextByRow(prev, col) {
+    const cur = rowNo(prev); if (cur == null) return null;
+    const cand = numRows().filter(x => x.no > cur).sort((a, b) => a.no - b.no)[0];
+    return cand ? enterRow(cand.no, col) : null;
+  }
+  // 마지막 학생 글 확정: 바로 위 줄로 옮겨 칸을 떠난다
+  async function leaveRow(el, col) {
+    const cur = rowNo(el), up = numRows().filter(x => x.no < cur).sort((a, b) => b.no - a.no)[0];
+    if (up) await enterRow(up.no, col); else el.blur();
+    await sleep(150);
+  }
   async function next(prev, col, tabs, wait) {
+    if (!(tabs > 0) && rowNo(prev) != null) return nextByRow(prev, col);
     const pr = rowKey(prev), maxTry = tabs > 0 ? tabs : 8;
     for (let k = 0; k < maxTry; k++) {
       const t = document.activeElement && document.activeElement !== document.body ? document.activeElement : prev;
@@ -122,14 +161,17 @@
         el.__pyWant = v.slice(0, 12);
       }
       const prevCell = cellOf(el), want = el.__pyWant; el.__pyWant = null;
-      if (k === todo.length - 1) { key(el, 'Tab', 'Tab', 9); await sleep(wait); }   // 마지막 학생도 Tab으로 값을 확정
+      if (k === todo.length - 1) { if (seen != null && !(tabs > 0)) await leaveRow(el, col); else { key(el, 'Tab', 'Tab', 9); await sleep(wait); } }   // 마지막 학생도 칸을 떠나 값을 확정
       else {
         const nx = await next(el, col, tabs, wait);
+        if (!nx && seen != null) await leaveRow(el, col);   // 앞 학생 글 확정
         if (!nx && seen != null && seen >= lastNo) break;   // 마지막 번호까지 넣음
         if (!nx) { res.stoppedAt = n + 1; res.error = seen != null ? `${n}번 다음 줄을 찾지 못해 멈췄어요. ${n}번이 마지막 학생이면 다 넣은 거예요. 아니면 다음 학생 칸을 누르고 다시 [넣기]를 누르세요.` : `${n + 1}번 학생 칸을 찾지 못해 멈췄어요. 그 칸을 누르고 시작 번호를 ${n + 1}로 해서 다시 하세요.`; break; }
         el = nx;
       }
-      if (want && prevCell && !(prevCell.innerText || '').replace(/\s/g, '').includes(want.replace(/\s/g, '')) && !(valueOf(prevCell.querySelector('textarea,input') || {}) || '').includes(want))
+      const rowNow = seen != null ? (numRows().find(x => x.no === seen) || {}).r : null;
+      if (want && rowNow) { if (!(rowNow.innerText || '').replace(/\s/g, '').includes(want.replace(/\s/g, ''))) res.check.push(n); }
+      else if (want && seen == null && prevCell && !(prevCell.innerText || '').replace(/\s/g, '').includes(want.replace(/\s/g, '')) && !(valueOf(prevCell.querySelector('textarea,input') || {}) || '').includes(want))
         res.check.push(n);   // 칸 밖으로 나온 뒤 글이 안 보이면 확인 필요
     }
     running = false;
