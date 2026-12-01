@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><title>평어 도우미 → 나이스</title>
 <style>
-:root{--ink:#1b1b1f;--sub:#6b6b73;--line:#e3e1da;--acc:#2f6f4e;--warn:#b5481f}
-body{margin:0;width:340px;font:14px/1.5 "Pretendard","Malgun Gothic",sans-serif;color:var(--ink);background:#fbfaf6}
+:root{--ink:#1d1b16;--sub:#736d60;--line:#e3ddd0;--acc:#1f3a5f;--warn:#b4471b}
+body{margin:0;width:340px;font:14px/1.5 Pretendard,"Malgun Gothic",sans-serif;color:var(--ink);background:#fffdf8}
 header{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:800}
 header small{display:block;font-weight:500;color:var(--sub);font-size:12px}
 main{padding:12px 14px;display:grid;gap:10px}
@@ -12,9 +12,10 @@ select,input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-ra
 .seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 4px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .row{display:flex;gap:8px}.row>*{flex:1}
-.hint{font-size:12px;color:var(--sub);background:#f1efe8;border-radius:8px;padding:8px 10px}
+.hint{font-size:12px;color:var(--sub);background:#f1ede3;border-radius:8px;padding:8px 10px}
 .hint b{color:var(--ink)}
-#go{border:0;border-radius:10px;padding:10px;font:inherit;font-weight:800;background:var(--acc);color:#fff;cursor:pointer}
+#go{border:0;border-radius:10px;padding:10px;font:inherit;font-weight:800;background:var(--ink);color:#fff;cursor:pointer}
+#go:not(:disabled):hover{background:var(--acc)}
 #go:disabled{opacity:.4;cursor:default}
 #msg{font-size:13px;min-height:1em}
 #msg.w{color:var(--warn)}
