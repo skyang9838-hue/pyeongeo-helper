@@ -470,6 +470,8 @@ body.scrolled .tab .pbar{bottom:4px}
   body.scrolled .g thead th{top:calc(var(--tabsh,0px) - 1px)}
 }
 /* 나이스 파일 몽땅 넣기 창 (11/19 사용자) */
+.dzhow{margin:4px 0 12px;padding:12px 14px;border-radius:var(--r2,12px);background:color-mix(in srgb,var(--ink2,#888) 10%,transparent);font-size:14px;line-height:1.6}
+.dzhow ol{margin:6px 0 0;padding-left:20px}.dzhow li{margin:1px 0}
 .dlg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
 .dlg-card{background:var(--paper);color:var(--ink);border-radius:var(--r3);max-width:580px;width:100%;padding:24px;position:relative;box-shadow:0 20px 60px -20px rgba(0,0,0,.5);max-height:90vh;overflow:auto}
 .dlg-card h3{margin:0 0 6px;font-size:19px;letter-spacing:-.02em}
@@ -551,7 +553,7 @@ body.scrolled .tab .pbar{bottom:4px}
           <h3>학생 정보는 이 컴퓨터 밖으로 나가지 않아요</h3>
           <ul>
             <li><b>이름을 받지 않아요.</b> 학생은 번호로만 다뤄요.</li>
-            <li><b>나이스 파일은 올라가지 않아요.</b> 이 브라우저 안에서만 열고 번호·영역·성취기준·◎○△ 칸만 읽어요. 이름 칸은 아예 읽지 않아요.</li>
+            <li><b>나이스 파일은 올라가지 않아요.</b> 이 브라우저 안에서만 열고 번호·영역·성취기준·◎○△ 칸만 읽어요. 이름 칸은 아예 읽지 않아요. 개인별 성적 일람표는 "6학년 3반 1번 이름" 줄에서 번호까지만 읽고 이름은 버려요.</li>
             <li><b>서버가 없어요.</b> 평어 문장은 페이지 안에 미리 들어 있고 AI에 묻지 않아요. 인터넷에서는 글꼴과 엑셀 읽기 도구만 내려받고, 보내는 것은 없어요.</li>
             <li><b>저장도 이 컴퓨터에만 돼요.</b> 고른 ◎○△는 이 브라우저에만 남고, 다른 컴퓨터나 다른 선생님에게는 보이지 않아요.</li>
           </ul>
@@ -584,7 +586,7 @@ body.scrolled .tab .pbar{bottom:4px}
 
     <div class="more">
       <details class="std panel" id="stdBox"><summary>이 과목 성취기준·평가기준 보기</summary><div class="stdlist" id="stdList"></div></details>
-      <details class="std panel" id="howBox"><summary>쓰는 법 자세히</summary><div class="howlist"><div><b class="n">1</b><div><h4>◎○△ 넣기</h4><p>번호마다 성취기준별 ◎○△를 누르거나, 맨 위 <b>전체</b> 줄로 반 전체를 한 번에 채운 뒤 다른 학생만 바꿔요. 나이스에서 내려받은 [교과평가(교과별)] 엑셀을 <b>나이스 파일 넣기</b>로 넣어도 돼요. 과목별 파일을 <b>여러 개 한꺼번에</b> 고르거나 화면에 끌어다 놓으면 과목마다(전담은 반마다) 알아서 채워요. 파일 이름은 바꾸지 않아도 돼요. 파일 안의 학년·반 제목과 성취기준 문장으로 알아봐요.</p></div></div><div><b class="n">2</b><div><h4>평어 만들기</h4><p>한 번 누르면 ◎○△가 들어간 과목을 모두 만들어요(담임). 번호 차례로 성취기준을 고르고 문장을 써요. 성취기준이 2개보다 많은 과목은 학생마다 2개만 골라 2문장으로 쓰고, 반 안에서 영역이 고르게 돌아가요. 학생 칸을 눌러 직접 고르면 고른 것 + 자동 1개로 늘 2문장이에요. 마음에 안 들면 <b>다른 문장</b>.</p></div></div><div><b class="n">3</b><div><h4>나이스에 넣기</h4><p>번호 옆 <b>복사</b>로 한 명씩, <b>이 과목 평어 복사</b>로 반 전체 평어를 번호 차례로 한 줄씩 복사해요. 나이스 성적 › 학생평가 › <b>학기말종합의견</b>에서 학기 2·과목을 고르고 조회한 뒤 첫 학생의 학기말 종합의견 칸에 붙여 넣고 저장하세요. 교과학습발달상황은 따로 입력하는 곳이 아니라 학기말종합의견을 모아 보여 주는 화면이에요. 생기부 기재요령은 AI로 만든 문장을 그대로 넣지 말라고 하니, 붙이기 전에 학생마다 읽고 고쳐 주세요. 바이트는 나이스 방식(한글 3, 영문·숫자·공백 1)으로 셌어요.</p></div></div></div></details>
+      <details class="std panel" id="howBox"><summary>쓰는 법 자세히</summary><div class="howlist"><div><b class="n">1</b><div><h4>◎○△ 넣기</h4><p>번호마다 성취기준별 ◎○△를 누르거나, 맨 위 <b>전체</b> 줄로 반 전체를 한 번에 채운 뒤 다른 학생만 바꿔요. 나이스 성적조회 › <b>개인별성적조회</b>에서 영역 교과평가로 조회하고 전체 체크해 받은 엑셀 <b>하나</b>면 반 전체·전 과목이 한 번에 들어가요. 과목별 [교과평가(교과별)] 엑셀도 <b>나이스 파일 넣기</b>로 넣을 수 있어요. 과목별 파일을 <b>여러 개 한꺼번에</b> 고르거나 화면에 끌어다 놓으면 과목마다(전담은 반마다) 알아서 채워요. 파일 이름은 바꾸지 않아도 돼요. 파일 안의 학년·반 제목과 성취기준 문장으로 알아봐요.</p></div></div><div><b class="n">2</b><div><h4>평어 만들기</h4><p>한 번 누르면 ◎○△가 들어간 과목을 모두 만들어요(담임). 번호 차례로 성취기준을 고르고 문장을 써요. 성취기준이 2개보다 많은 과목은 학생마다 2개만 골라 2문장으로 쓰고, 반 안에서 영역이 고르게 돌아가요. 학생 칸을 눌러 직접 고르면 고른 것 + 자동 1개로 늘 2문장이에요. 마음에 안 들면 <b>다른 문장</b>.</p></div></div><div><b class="n">3</b><div><h4>나이스에 넣기</h4><p>번호 옆 <b>복사</b>로 한 명씩, <b>이 과목 평어 복사</b>로 반 전체 평어를 번호 차례로 한 줄씩 복사해요. 나이스 성적 › 학생평가 › <b>학기말종합의견</b>에서 학기 2·과목을 고르고 조회한 뒤 첫 학생의 학기말 종합의견 칸에 붙여 넣고 저장하세요. 교과학습발달상황은 따로 입력하는 곳이 아니라 학기말종합의견을 모아 보여 주는 화면이에요. 생기부 기재요령은 AI로 만든 문장을 그대로 넣지 말라고 하니, 붙이기 전에 학생마다 읽고 고쳐 주세요. 바이트는 나이스 방식(한글 3, 영문·숫자·공백 1)으로 셌어요.</p></div></div></div></details>
     </div>
 
     <div class="scroll panel"><table class="g" id="grid"></table></div>
@@ -596,10 +598,17 @@ body.scrolled .tab .pbar{bottom:4px}
   <div class="dlg-card">
     <button class="x" id="dzClose" aria-label="닫기">×</button>
     <h3 id="dzTitle">나이스 파일 한 번에 넣기</h3>
-    <p>나이스에서 받은 [교과평가(교과별)] 엑셀을 <b>과목·반 상관없이 몽땅</b> 끌어다 놓으세요. 파일 이름은 바꾸지 않아도 돼요. 파일 안의 학년·반 제목과 성취기준 문장을 보고 알아서 채워요.</p>
+    <div class="dzhow"><b>가장 쉬운 방법: 파일 하나로 반 전체·전 과목</b><ol>
+      <li>나이스 <b>성적 › 성적조회 › 개인별성적조회</b></li>
+      <li>학년도·학기·학년·반 고르고 <b>영역: 교과평가</b> · 재학 → <b>조회</b></li>
+      <li>왼쪽 명단 맨 위 <b>☑ 전체 체크</b> (학생이 다 골라졌는지 확인)</li>
+      <li>보기 창 위 <b>저장(디스켓) 단추 → 엑셀</b>로 받기</li>
+      <li>받은 파일 하나를 여기에 끌어다 놓으면 끝</li>
+    </ol></div>
+    <p>과목마다 받은 [교과평가(교과별)] 엑셀도 돼요. <b>과목·반 상관없이 몽땅</b> 끌어다 놓으세요. 파일 이름은 바꾸지 않아도 돼요.</p>
     <div class="dz" id="dz" role="button" tabindex="0"><svg><use href="#i-up"/></svg><b>여기에 끌어다 놓기</b><span>또는 눌러서 파일 고르기 · 여러 개 한꺼번에 돼요</span></div>
     <ul class="dzres" id="dzRes"></ul>
-    <p class="safe">파일은 어디에도 올라가지 않고 이 브라우저 안에서만 읽어요. 이름 칸은 읽지 않아요.</p>
+    <p class="safe">파일은 어디에도 올라가지 않고 이 브라우저 안에서만 읽어요. 학생 이름은 읽지 않고 번호만 써요.</p>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -897,26 +906,79 @@ function matchItem(subject, row){
   subject.items.forEach((it,i)=>{ const d=dice(it.std,row.std); if(d>bs){ bs=d; best=i; } });
   return bs>=0.6 ? best : -1;
 }
-async function importNeis(file){
-  try{ await loadXLSX(); }catch(e){ return {err:'엑셀 읽기 도구를 못 불러왔어요 (인터넷 확인)'}; }
-  const wb=XLSX.read(await file.arrayBuffer(), {type:'array'});
-  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''});
-  const {title, out}=parseNeis(rows);
-  if(!out.length) return {err:`${file.name}: ◎○△ 줄을 못 찾았어요`};
-  const m=title.match(/(\d)\s*학년\s*(\d+)\s*반/);
+/* ---- 나이스 [개인별 성적 일람표] 한 파일 = 반 전체·전 과목 (12/8 사용자: "한 번에 이렇게 할 수 있어서 좋다")
+   성적조회 › 개인별성적조회 › 영역 교과평가 › 전체 체크 → 저장. 학생마다 "6학년 3반 1번 이름" 줄 + 교과(목)·영역·성취기준·평가요소·평가 표.
+   그 줄에서 번호까지만 정규식으로 뽑고 이름은 버린다 ---- */
+/* 파일 안 학년·반 제목에 맞춘다. 문제가 있으면 안내 글, 없으면 '' */
+async function toClass(m){
   if(m && ME.mode==='전담'){
     // 전담: 파일 안 학년·반 제목을 보고 그 학급으로 옮겨 넣는다. 안 고른 학급이면 맡은 학급에 더한다
     const fg=+m[1], fc=+m[2];
     if(fg!==G || fc!==S.cls){
       save();
-      if(fg!==G){ await boot(fg, fc, S.num); if(G!==fg) return {err:`${fg}학년 데이터를 못 불러왔어요`}; }
+      if(fg!==G){ await boot(fg, fc, S.num); if(G!==fg) return `${fg}학년 데이터를 못 불러왔어요`; }
       else openClass(fc, S.num);
     }
     ME.sets ||= {}; const a = ME.sets[fg] ||= []; if(!a.includes(fc)){ a.push(fc); a.sort((x,y)=>x-y); } saveMe();
   } else if(m){
-    if(+m[1]!==G) return {err:`${m[1]}학년 파일이에요. 처음 화면에서 ${m[1]}학년을 골라 주세요`};
-    if(+m[2]!==S.cls) return {err:`${m[2]}반 파일이에요 (지금 ${S.cls}반)`};
+    if(+m[1]!==G) return `${m[1]}학년 파일이에요. 처음 화면에서 ${m[1]}학년을 골라 주세요`;
+    if(+m[2]!==S.cls) return `${m[2]}반 파일이에요 (지금 ${S.cls}반)`;
   }
+  return '';
+}
+const isIndiv = rows => rows.some(r => r.some(v => String(v).trim()==='교과(목)'));
+function parseIndiv(rows){
+  const LVM={'◎':0,'○':1,'△':2};
+  let col=null, title='', cur=null, sj='', mixed=false; const out=[];
+  for(const r of rows){
+    const cells=r.map(v=>v==null?'':String(v).trim());
+    const t=cells.join(' ').match(/(\d)\s*학년\s*(\d+)\s*반\s*(\d+)\s*번/);
+    if(t){ const tt=`${t[1]}학년 ${t[2]}반`; if(!title) title=tt; else if(title!==tt) mixed=true; cur=+t[3]; continue; }
+    const hi=cells.indexOf('교과(목)');
+    if(hi>=0){ col={sj:hi, area:cells.indexOf('영역'), std:cells.indexOf('성취기준'), task:cells.indexOf('평가요소'), res:cells.indexOf('평가')}; sj=''; continue; }
+    if(!col) continue;
+    if(cells[col.sj]) sj=cells[col.sj];   // 과목 칸은 그 과목 첫 줄에만 있다 (쪽이 넘어가도 다시 적힘)
+    const mk=col.res>=0?cells[col.res]:'';
+    if(cur==null || cur<1 || cur>40 || !sj || LVM[mk]===undefined) continue;   // 쪽이 넘어가며 쪼개진 줄(평가 없음)은 건너뜀
+    out.push({sj, n:cur, area:cells[col.area]||'', std:cells[col.std]||'', task:col.task>=0?cells[col.task]:'', k:LVM[mk]});
+  }
+  return {title, out, mixed};
+}
+function fillSubj(sj, out){
+  S.subj=sj.name;
+  const maxN=Math.max(...out.map(r=>r.n)); if(maxN>S.num) S.num=Math.min(40,maxN);
+  let filled=0, miss=0; const ns=new Set();
+  for(const r of out){ const i=matchItem(sj,r); if(i<0){ miss++; continue; } marks(r.n)[i]=r.k; filled++; ns.add(r.n); }
+  ungen();
+  return {subj:sj.name, g:G, cls:S.cls, students:ns.size, filled, miss};
+}
+async function importIndiv(rows, file){
+  const {title, out, mixed}=parseIndiv(rows);
+  if(!out.length) return {err:`${file.name}: ◎○△ 줄을 못 찾았어요`};
+  if(mixed) return {err:`${file.name}: 여러 반이 섞여 있어요. 반마다 따로 받아 주세요`};
+  const e=await toClass(title.match(/(\d)\s*학년\s*(\d+)\s*반/)); if(e) return {err:e};
+  const groups=new Map(); for(const r of out){ if(!groups.has(r.sj)) groups.set(r.sj,[]); groups.get(r.sj).push(r); }
+  const res=[];
+  for(const [name, rs] of groups){
+    let sj=D.subjects.find(x=>!x.cc && norm(x.name)===norm(name));
+    if(!sj){ let bh=0; for(const x of D.subjects){ if(x.cc) continue; const h=rs.filter(r=>matchItem(x,r)>=0).length; if(h>bh){ bh=h; sj=x; } } }
+    if(!sj){ res.push({err:`${name}: 평가계획에 없는 과목이라 건너뛰었어요`}); continue; }
+    if(ME.mode==='전담' && sj.name!==ME.subj) continue;
+    const fr=fillSubj(sj, rs); res.push(fr.filled ? fr : {err:`${name}: 평가계획의 성취기준과 맞는 줄이 없어요`});
+  }
+  save();
+  if(!res.some(r=>r.subj)) return {err:`${file.name}: ${ME.mode==='전담'?ME.subj+' 줄이 없어요':'평가계획과 맞는 과목이 없어요'}`};
+  return res;
+}
+async function importNeis(file){
+  try{ await loadXLSX(); }catch(e){ return {err:'엑셀 읽기 도구를 못 불러왔어요 (인터넷 확인)'}; }
+  const wb=XLSX.read(await file.arrayBuffer(), {type:'array'});
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''});
+  if(isIndiv(rows)) return importIndiv(rows, file);
+  const {title, out}=parseNeis(rows);
+  if(!out.length) return {err:`${file.name}: ◎○△ 줄을 못 찾았어요`};
+  const m=title.match(/(\d)\s*학년\s*(\d+)\s*반/);
+  { const e=await toClass(m); if(e) return {err:e}; }
   // 과목 찾기: 줄이 가장 많이 맞는 과목
   let bestS=null, bestHit=-1;
   for(const sj of D.subjects){ const hit=out.filter(r=>matchItem(sj,r)>=0).length; if(hit>bestHit){ bestHit=hit; bestS=sj; } }
@@ -931,7 +993,7 @@ async function importNeis(file){
 }
 async function importMany(files){
   const res=[], home={g:G, c:S.cls};
-  for(const f of files){ let r; try{ r=await importNeis(f); }catch(e){ r={err:'엑셀을 읽지 못했어요'}; } r.file=f.name; res.push(r); }
+  for(const f of files){ let r; try{ r=await importNeis(f); }catch(e){ r={err:'엑셀을 읽지 못했어요'}; } for(const x of [].concat(r)){ x.file=f.name; res.push(x); } }
   const ok=res.filter(r=>r && r.subj), bad=res.filter(r=>r && r.err);
   if(ME.mode==='전담'){
     const t = ok.length ? {g:ok[ok.length-1].g, c:ok[ok.length-1].cls} : home;
