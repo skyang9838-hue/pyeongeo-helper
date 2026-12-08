@@ -470,8 +470,12 @@ body.scrolled .tab .pbar{bottom:4px}
   body.scrolled .g thead th{top:calc(var(--tabsh,0px) - 1px)}
 }
 /* 나이스 파일 몽땅 넣기 창 (11/19 사용자) */
+#dropDlg .dlg-card{max-width:680px}
+#dropDlg .dz{padding:26px 16px}
 .dzhow{margin:4px 0 12px;padding:12px 14px;border-radius:var(--r2,12px);background:color-mix(in srgb,var(--ink2,#888) 10%,transparent);font-size:14px;line-height:1.6}
-.dzhow ol{margin:6px 0 0;padding-left:20px}.dzhow li{margin:1px 0}
+.dzhow img{display:block;width:auto;max-width:100%;height:auto;margin:8px 0 4px;border-radius:8px;border:1px solid var(--line,#ddd)}
+.dzhow p{margin:2px 0 6px}.dzhow p.last{margin:8px 0 0;font-weight:700}.dzhow small{color:var(--ink3,#888)}
+.dzhow i{display:inline-grid;place-items:center;width:18px;height:18px;margin:0 3px 0 2px;border-radius:50%;background:#e84134;color:#fff;font:700 11px/1 sans-serif;font-style:normal;vertical-align:1px}
 .dlg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
 .dlg-card{background:var(--paper);color:var(--ink);border-radius:var(--r3);max-width:580px;width:100%;padding:24px;position:relative;box-shadow:0 20px 60px -20px rgba(0,0,0,.5);max-height:90vh;overflow:auto}
 .dlg-card h3{margin:0 0 6px;font-size:19px;letter-spacing:-.02em}
@@ -575,7 +579,7 @@ body.scrolled .tab .pbar{bottom:4px}
         </div>
       </div>
       <div class="stepbtns" id="flow">
-        <div class="sb" data-k="1"><span class="sl"><i>1</i><em>◎○△ 넣기 <small>표에서 누르거나 파일을 끌어다 놓기</small></em></span><button class="btn" id="neisBtn" title="나이스 [교과평가(교과별)] 엑셀을 여러 과목·여러 반 한꺼번에 골라 넣으면 알아서 채워요. 표에서 직접 눌러도 돼요"><svg><use href="#i-up"/></svg>나이스 파일로 한 번에 넣기</button><input type="file" id="neisFile" accept=".xlsx,.xls" multiple hidden></div>
+        <div class="sb" data-k="1"><span class="sl"><i>1</i><em>◎○△ 넣기 <small>표에서 누르거나 파일을 끌어다 놓기</small></em></span><button class="btn" id="neisBtn" title="나이스 [교과평가(교과별)] 엑셀을 여러 과목·여러 반 한꺼번에 골라 넣으면 알아서 채워요. 표에서 직접 눌러도 돼요"><svg><use href="#i-up"/></svg>나이스 파일로 한 번에 넣기</button><input type="file" id="neisFile" accept=".xlsx,.xls,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></div>
         <div class="sb" data-k="2"><span class="sl"><i>2</i><em>평어 만들기</em></span><button class="btn primary" id="genBtn"><svg><use href="#i-play"/></svg>평어 만들기</button></div>
         <div class="sb" data-k="3"><span class="sl"><i>3</i><em>복사해 나이스에</em></span><button class="btn" id="copyAll" title="평어만 번호 차례로 한 줄씩 복사해요. 나이스 학기말종합의견의 첫 학생 칸에 붙여 넣으세요 (평어가 없는 번호는 건너뜀)"><svg><use href="#i-copy"/></svg>이 과목 평어 복사</button><span class="sub3"><button class="btn ghost small" id="xlsBtn" title="만든 탭(교과·창체)마다 시트 하나로 번호·평어를 엑셀로 받아요. 나이스 입력 도우미(크롬 확장)에 넣을 때 써요. 이름은 들어가지 않아요"><svg><use href="#i-up"/></svg>엑셀로 받기</button><button class="btn ghost small" id="neisSendBtn" title="만든 평어를 '평어 도우미 → 나이스' 크롬 확장에 보내요. 나이스 화면에서 확장 버튼을 눌러 번호 차례로 넣어요 (저장은 직접)"><svg><use href="#i-play"/></svg>나이스로 보내기</button></span></div>
         <button class="btn ghost small" id="resetBtn" title="이 과목의 ◎○△와 평어를 비워요"><svg><use href="#i-reset"/></svg>초기화</button>
@@ -598,13 +602,13 @@ body.scrolled .tab .pbar{bottom:4px}
   <div class="dlg-card">
     <button class="x" id="dzClose" aria-label="닫기">×</button>
     <h3 id="dzTitle">나이스 파일 한 번에 넣기</h3>
-    <div class="dzhow"><b>가장 쉬운 방법: 파일 하나로 반 전체·전 과목</b><ol>
-      <li>나이스 <b>성적 › 성적조회 › 개인별성적조회</b></li>
-      <li>학년도·학기·학년·반 고르고 <b>영역: 교과평가</b> · 재학 → <b>조회</b></li>
-      <li>왼쪽 명단 맨 위 <b>☑ 전체 체크</b> (학생이 다 골라졌는지 확인)</li>
-      <li>보기 창 위 <b>저장(디스켓) 단추 → 엑셀</b>로 받기</li>
-      <li>받은 파일 하나를 여기에 끌어다 놓으면 끝</li>
-    </ol></div>
+    <div class="dzhow"><b>가장 쉬운 방법 · 파일 하나로 반 전체·전 과목</b>
+      <a href="guide/neis-indiv-1.webp" target="_blank" title="크게 보기"><img src="guide/neis-indiv-1.webp" alt="나이스 학급담임 메뉴에서 성적조회, 개인별성적조회를 누르고 영역을 교과평가로 바꾼 뒤 조회" width="818" height="242" loading="lazy"></a>
+      <p><i>1</i>학급담임 › 성적 › <i>2</i>성적조회 › <i>3</i>개인별성적조회 · <i>4</i>영역을 <b>교과평가</b>로 바꾸고 <i>5</i>조회 <small>(처음엔 '학기말 종합의견'으로 되어 있어요)</small></p>
+      <a href="guide/neis-indiv-2.webp" target="_blank" title="크게 보기"><img src="guide/neis-indiv-2.webp" alt="명단 맨 위 전체 체크, 일괄출력, 보기 창의 저장 단추에서 XLS" width="558" height="238" loading="lazy"></a>
+      <p><i>6</i>명단 맨 위 <b>전체 체크</b> · <i>7</i>일괄출력 · 일람표가 뜨면 <i>8</i>저장 단추 › <i>9</i><b>XLS</b></p>
+      <p class="last">받은 파일(download-….xlsx) 하나를 아래에 끌어다 놓으면 끝이에요.</p>
+    </div>
     <p>과목마다 받은 [교과평가(교과별)] 엑셀도 돼요. <b>과목·반 상관없이 몽땅</b> 끌어다 놓으세요. 파일 이름은 바꾸지 않아도 돼요.</p>
     <div class="dz" id="dz" role="button" tabindex="0"><svg><use href="#i-up"/></svg><b>여기에 끌어다 놓기</b><span>또는 눌러서 파일 고르기 · 여러 개 한꺼번에 돼요</span></div>
     <ul class="dzres" id="dzRes"></ul>
@@ -881,7 +885,7 @@ function parseNeis(rows){
   for(const r of rows){
     const cells=r.map(v=>v==null?'':String(v).trim());
     const joined=cells.join(' ');
-    if(!title && /학년\s*\d+\s*반/.test(joined)) title=joined;
+    if(!title && /학년\s*제?\s*\d+\s*반/.test(joined)) title=joined;
     const hi=cells.indexOf('반/번호');
     if(hi>=0){ col={no:hi, area:cells.indexOf('영역'), std:cells.indexOf('성취기준'), task:cells.indexOf('평가요소'), lv:cells.indexOf('단계'), res:cells.indexOf('평가결과')}; continue; }
     if(!col) continue;
@@ -926,42 +930,111 @@ async function toClass(m){
   }
   return '';
 }
-const isIndiv = rows => rows.some(r => r.some(v => String(v).trim()==='교과(목)'));
+/* 칸 이름은 판마다 조금 달라도 알아본다 (띄어쓰기·괄호 무시: "교과(목)"·"교과목"·"과목", "평가"·"평가결과"·"성취수준"…) */
+const hd = c => String(c==null?'':c).replace(/[\s()（）]/g,'');
+const isSubjHd = c => /^(교과목?|과목)$/.test(c);
+const isIndiv = rows => rows.some(r => { const H=r.map(hd); return H.some(isSubjHd) && H.includes('성취기준'); });
+// 나이스 글꼴·판에 따라 ◎○△가 비슷한 다른 글자로 올 때도 같은 것으로 본다
+const LVALT = {'◉':'◎','⊚':'◎','〇':'○','◯':'○','⚪':'○','▲':'△','▵':'△','∆':'△'};
+// 평가 칸 찾기: 이름 우선순위대로 (단계 칸이 앞에 있어도 '평가' 칸을 먼저). 평가요소·평가기준은 평가 칸이 아니다
+function resCol(H){
+  const tries=[c=>c==='평가', c=>c==='평가결과', c=>/^평가/.test(c) && !/^평가(요소|기준|방법|시기|내용|계획)/.test(c),   // "평가 결과(수준)" 같은 이름
+               c=>c==='성취수준', c=>c==='성취도', c=>c==='단계'];
+  for(const f of tries){ const i=H.findIndex(f); if(i>=0) return i; }
+  return -1;
+}
 function parseIndiv(rows){
-  const LVM={'◎':0,'○':1,'△':2};
-  let col=null, title='', cur=null, sj='', mixed=false; const out=[];
+  const LVM={'◎':0,'○':1,'△':2,'상':0,'중':1,'하':2};
+  const lv = v => { let k=String(v==null?'':v).replace(/\s/g,''); k=LVALT[k]||k; return k ? LVM[k] : undefined; };
+  let col=null, title='', sem='', cur=null, sj='', mixed=false, pend=null, opinion=false, brk=false, studSinceHd=false; const out=[];
   for(const r of rows){
-    const cells=r.map(v=>v==null?'':String(v).trim());
-    const t=cells.join(' ').match(/(\d)\s*학년\s*(\d+)\s*반\s*(\d+)\s*번/);
-    if(t){ const tt=`${t[1]}학년 ${t[2]}반`; if(!title) title=tt; else if(title!==tt) mixed=true; cur=+t[3]; continue; }
-    const hi=cells.indexOf('교과(목)');
-    if(hi>=0){ col={sj:hi, area:cells.indexOf('영역'), std:cells.indexOf('성취기준'), task:cells.indexOf('평가요소'), res:cells.indexOf('평가')}; sj=''; continue; }
+    const cells=r.map(v=>v==null?'':String(v).replace(/\s+/g,' ').trim());
+    const joined=cells.join(' ');
+    if(/종합의견/.test(joined) && !col) opinion=true;
+    const sm=joined.match(/학년도\s*(\d)\s*학기/); if(sm){ if(!sem) sem=sm[1]; else if(sem!==sm[1]) mixed=true; }
+    // "6학년 3반 1번 (이름)" — 번호까지만 읽고 이름은 버린다. "제3반"도 받는다
+    const t=joined.match(/(\d)\s*학년\s*제?\s*(\d+)\s*반\s*(\d+)\s*번/);
+    if(t){ const tt=`${t[1]}학년 ${t[2]}반`; if(!title) title=tt; else if(title!==tt) mixed=true;
+      const n=+t[3]; if(n!==cur) pend=null; cur=n; studSinceHd=true; brk=true; continue; }
+    const H=cells.map(hd), hi=H.findIndex(isSubjHd);
+    if(hi>=0 && H.includes('성취기준')){
+      col={sj:hi, area:H.indexOf('영역'), std:H.indexOf('성취기준'), task:H.indexOf('평가요소'), res:resCol(H)};
+      if(!studSinceHd) cur=null;   // 쪽마다 학생 줄이 머리줄 앞에 와야 한다. 못 읽었으면 그 쪽은 버린다 (앞 학생 칸에 들어가지 않게)
+      studSinceHd=false; sj=''; brk=true; continue;
+    }
     if(!col) continue;
-    if(cells[col.sj]) sj=cells[col.sj];   // 과목 칸은 그 과목 첫 줄에만 있다 (쪽이 넘어가도 다시 적힘)
-    const mk=col.res>=0?cells[col.res]:'';
-    if(cur==null || cur<1 || cur>40 || !sj || LVM[mk]===undefined) continue;   // 쪽이 넘어가며 쪼개진 줄(평가 없음)은 건너뜀
-    out.push({sj, n:cur, area:cells[col.area]||'', std:cells[col.std]||'', task:col.task>=0?cells[col.task]:'', k:LVM[mk]});
+    if(/^\d+\s*\/\s*\d+$/.test(joined.replace(/\s+/g,' ').trim()) || /^\d+(\.0)?\s*\/\s*\d+(\.0)?$/.test(cells.filter(Boolean).join(''))){ brk=true; continue; }   // 쪽 번호 줄
+    if(cells[col.sj] && !/^\d+(\.0)?$/.test(cells[col.sj])) sj=cells[col.sj];   // 과목 칸은 그 과목 첫 줄에만 있다 (쪽이 넘어가면 다시 적힘)
+    const area=col.area>=0?cells[col.area]:'', std=col.std>=0?cells[col.std]:'', task=col.task>=0?cells[col.task]:'';
+    if(!area && !std && !task) continue;
+    const k=lv(col.res>=0?cells[col.res]:'');
+    // 쪽 넘김 조각은 쪽이 바뀐 바로 다음 줄일 때만 잇는다 (같은 쪽 안의 영역 합친 칸·평가 안 한 줄은 잇지 않는다)
+    if(k===undefined){
+      const last=out[out.length-1];
+      if(brk && !area && std && last && last.n===cur && last.sj===sj && !last.joined){ last.std+=' '+std; if(task) last.task=(last.task+' '+task).trim(); last.joined=true; }   // 평가가 앞 반쪽에 있던 줄의 뒷부분
+      else pend = (area && std) ? {sj, area, std, task, n:cur} : null;   // 평가가 뒤 반쪽에 붙는 줄의 앞부분일 수 있다
+      brk=false; continue;
+    }
+    let row={sj, area, std, task};
+    if(brk && !area && pend && pend.sj===sj && pend.n===cur) row={sj, area:pend.area, std:pend.std+' '+std, task:(pend.task+' '+task).trim(), alone:{sj, area, std, task}};
+    pend=null; brk=false;
+    if(cur==null || cur<1 || cur>40 || !sj) continue;
+    out.push({...row, n:cur, k});
   }
-  return {title, out, mixed};
+  return {title, sem, out, mixed, opinion, noRes: !!col && col.res<0};
+}
+// 성취기준 고르기 (개인별 파일용): 전문이 같은 것 먼저, 아니면 matchItem 점수. 한 학생·한 과목에서 이미 쓴 칸은 다시 안 쓰고,
+// 점수가 같은 칸이 둘 이상이면 어느 쪽인지 모르니 넣지 않는다 (틀린 칸보다 빈칸이 낫다)
+function exactItems(sj, row){
+  const n=norm(row.std); let ex=sj.items.map((it,i)=>i).filter(i=>norm(sj.items[i].std)===n);
+  if(ex.length>1 && row.task){ const t=norm(row.task), ex2=ex.filter(i=>norm(sj.items[i].task||'')===t); if(ex2.length===1) ex=ex2; }   // 전문이 같은 칸이 둘이면 평가요소로 가른다
+  return ex;
+}
+const bigr = t => { const s=norm(t), m=new Map(); for(let i=0;i<s.length-1;i++){ const k=s.slice(i,i+2); m.set(k,(m.get(k)||0)+1); } return m; };
+const diceOf = (a,b) => { const A=bigr(a), B=bigr(b); let both=0, n=0; A.forEach((v,k)=>{ n+=v; both+=Math.min(v,B.get(k)||0); }); B.forEach(v=>n+=v); return n?2*both/n:0; };
+// 성취기준 고르기 (개인별 파일용). 틀린 칸보다 빈칸이 낫다: 어느 칸인지 하나로 정해지지 않으면 넣지 않는다
+function pickItem(sj, row, used, exactTaken){
+  const ex=exactItems(sj,row);
+  if(ex.length===1) return used.has(ex[0]) ? -1 : ex[0];   // 같은 기준이 한 번 더 나오면 다른 칸으로 밀지 않고 버린다
+  if(ex.length>1) return -1;
+  const n=norm(row.std);
+  const free=sj.items.map((it,i)=>i).filter(i=>!used.has(i) && !exactTaken.has(i));   // 다른 줄이 전문으로 차지할 칸은 비워 둔다
+  const sc=i=>{ const it=sj.items[i]; return (norm(it.area)===norm(row.area)?6:0) + Math.min(30,prefixLen(norm(it.std),n)) + Math.min(15,prefixLen(norm(it.task||''),norm(row.task)))/2; };
+  const c1=free.map(i=>({i, s:sc(i)})).sort((a,b)=>b.s-a.s);
+  if(c1.length && c1[0].s>=10) return (c1[1] && c1[1].s===c1[0].s) ? -1 : c1[0].i;
+  const c2=free.map(i=>({i, s:diceOf(sj.items[i].std,row.std)})).sort((a,b)=>b.s-a.s);   // 한두 글자 다른 문구 ("세계의 인구" ↔ "세계 인구")
+  if(c2.length && c2[0].s>=0.6) return (c2[1] && Math.abs(c2[1].s-c2[0].s)<0.02) ? -1 : c2[0].i;
+  return -1;
 }
 function fillSubj(sj, out){
   S.subj=sj.name;
-  const maxN=Math.max(...out.map(r=>r.n)); if(maxN>S.num) S.num=Math.min(40,maxN);
-  let filled=0, miss=0; const ns=new Set();
-  for(const r of out){ const i=matchItem(sj,r); if(i<0){ miss++; continue; } marks(r.n)[i]=r.k; filled++; ns.add(r.n); }
-  ungen();
+  let filled=0, miss=0; const ns=new Set(), used=new Map(), put=[];
+  // 쪽 넘김으로 이은 줄이라도, 따로 떼어 본 줄이 성취기준 전문과 꼭 같으면 그쪽이 맞다 (앞 쪽의 평가 안 한 줄과 잘못 이어진 경우)
+  const rows=out.map(r => (r.alone && exactItems(sj,r.alone).length===1 && exactItems(sj,r).length!==1) ? {...r, ...r.alone} : r);
+  const taken=new Map(); for(const r of rows){ const ex=exactItems(sj,r); if(ex.length===1){ const t=taken.get(r.n)||new Set(); t.add(ex[0]); taken.set(r.n,t); } }
+  // 전문이 같은 줄 먼저, 나머지는 그다음
+  const order=[...rows.filter(r=>exactItems(sj,r).length===1), ...rows.filter(r=>exactItems(sj,r).length!==1)];
+  for(const r of order){ const u=used.get(r.n)||new Set(); used.set(r.n,u); const i=pickItem(sj,r,u,taken.get(r.n)||new Set()); if(i<0){ miss++; continue; } u.add(i); put.push([r.n,i,r.k]); }
+  if(put.length){
+    const maxN=Math.max(...put.map(p=>p[0])); if(maxN>S.num) S.num=Math.min(40,maxN);   // 실제로 넣을 칸이 있을 때만 학생 수를 늘린다
+    let changed=false;
+    for(const [n,i,k] of put){ const m=marks(n); if(m[i]!==k){ m[i]=k; changed=true; } filled++; ns.add(n); }
+    if(changed) ungen();   // 같은 파일을 다시 넣어 바뀐 칸이 없으면 만든 평어를 그대로 둔다
+  }
   return {subj:sj.name, g:G, cls:S.cls, students:ns.size, filled, miss};
 }
 async function importIndiv(rows, file){
-  const {title, out, mixed}=parseIndiv(rows);
+  const {title, sem, out, mixed, opinion, noRes}=parseIndiv(rows);
+  if(!out.length && opinion) return {err:`${file.name}: 종합의견 파일이에요. 나이스에서 영역을 '교과평가'로 바꿔 다시 받아 주세요`};
+  if(!out.length && noRes) return {err:`${file.name}: 평가 칸을 못 찾았어요. 나이스 개인별성적조회에서 영역 '교과평가'로 받은 파일인지 봐 주세요`};
   if(!out.length) return {err:`${file.name}: ◎○△ 줄을 못 찾았어요`};
-  if(mixed) return {err:`${file.name}: 여러 반이 섞여 있어요. 반마다 따로 받아 주세요`};
+  if(mixed) return {err:`${file.name}: 여러 반이나 학기가 섞여 있어요. 반마다 따로 받아 주세요`};
+  if(sem && D.title && /(\d)학기/.test(D.title) && D.title.match(/(\d)학기/)[1]!==sem) return {err:`${file.name}: ${sem}학기 파일이에요 (이 도우미는 ${D.title.match(/(\d)학기/)[1]}학기 평가계획)`};
   const e=await toClass(title.match(/(\d)\s*학년\s*(\d+)\s*반/)); if(e) return {err:e};
   const groups=new Map(); for(const r of out){ if(!groups.has(r.sj)) groups.set(r.sj,[]); groups.get(r.sj).push(r); }
   const res=[];
   for(const [name, rs] of groups){
-    let sj=D.subjects.find(x=>!x.cc && norm(x.name)===norm(name));
-    if(!sj){ let bh=0; for(const x of D.subjects){ if(x.cc) continue; const h=rs.filter(r=>matchItem(x,r)>=0).length; if(h>bh){ bh=h; sj=x; } } }
+    const sj=D.subjects.find(x=>!x.cc && norm(x.name)===norm(name));   // 과목은 이름으로만 잇는다 (성취기준이 닮았다고 다른 과목에 넣지 않는다)
     if(!sj){ res.push({err:`${name}: 평가계획에 없는 과목이라 건너뛰었어요`}); continue; }
     if(ME.mode==='전담' && sj.name!==ME.subj) continue;
     const fr=fillSubj(sj, rs); res.push(fr.filled ? fr : {err:`${name}: 평가계획의 성취기준과 맞는 줄이 없어요`});
@@ -973,11 +1046,13 @@ async function importIndiv(rows, file){
 async function importNeis(file){
   try{ await loadXLSX(); }catch(e){ return {err:'엑셀 읽기 도구를 못 불러왔어요 (인터넷 확인)'}; }
   const wb=XLSX.read(await file.arrayBuffer(), {type:'array'});
-  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''});
-  if(isIndiv(rows)) return importIndiv(rows, file);
+  const sheet = n => XLSX.utils.sheet_to_json(wb.Sheets[n], {header:1, raw:false, defval:''});
+  const first=sheet(wb.SheetNames[0]);
+  if(isIndiv(first)) return importIndiv([].concat(...wb.SheetNames.map(sheet).filter(isIndiv)), file);   // 개인별: 개인별 모양인 시트를 다 읽고, 반·학기가 섞이면 막는다
+  const rows=sheet(wb.SheetNames[0]);   // 과목별: 예전처럼 첫 시트만 (시트마다 반이 다를 수 있다)
   const {title, out}=parseNeis(rows);
   if(!out.length) return {err:`${file.name}: ◎○△ 줄을 못 찾았어요`};
-  const m=title.match(/(\d)\s*학년\s*(\d+)\s*반/);
+  const m=title.match(/(\d)\s*학년\s*제?\s*(\d+)\s*반/);
   { const e=await toClass(m); if(e) return {err:e}; }
   // 과목 찾기: 줄이 가장 많이 맞는 과목
   let bestS=null, bestHit=-1;
@@ -991,7 +1066,12 @@ async function importNeis(file){
   ungen(); save();
   return {subj:bestS.name, g:G, cls:S.cls, students:ns.size, filled, miss};
 }
+let importing=false;
 async function importMany(files){
+  if(importing){ toast('앞에 넣은 파일을 읽는 중이에요. 잠시 뒤에 다시 넣어 주세요'); return; }
+  importing=true; try{ return await importManyRun(files); } finally{ importing=false; }
+}
+async function importManyRun(files){
   const res=[], home={g:G, c:S.cls};
   for(const f of files){ let r; try{ r=await importNeis(f); }catch(e){ r={err:'엑셀을 읽지 못했어요'}; } for(const x of [].concat(r)){ x.file=f.name; res.push(x); } }
   const ok=res.filter(r=>r && r.subj), bad=res.filter(r=>r && r.err);
@@ -1018,7 +1098,7 @@ $('wipeAll').onclick = () => {
   wipeArmed=false; $('wipeAll').textContent='이 컴퓨터에 저장된 것 지우기';
   S=null; ME={mode:'담임'}; $('main').hidden=true; $('start').hidden=false; pickG=0; setMode('담임'); document.querySelectorAll('#gseg button').forEach(b=>b.classList.remove('on')); $('startBtn').disabled=true; $('cls').value=1; $('num').value=25; toast('이 컴퓨터에 저장된 것을 모두 지웠어요');
 };
-function openDrop(){ $('dzRes').innerHTML=''; $('dropDlg').hidden=false; $('dz').focus(); }
+function openDrop(){ $('dzRes').innerHTML=''; $('dropDlg').hidden=false; $('dz').focus({preventScroll:true}); $('dropDlg').querySelector('.dlg-card').scrollTop=0; }   // 안내 그림부터 보이게 맨 위에서 연다
 function closeDrop(){ $('dropDlg').hidden=true; $('dz').classList.remove('over'); }
 $('neisBtn').onclick = openDrop;
 $('dz').onclick = () => $('neisFile').click();
@@ -1034,8 +1114,8 @@ addEventListener('dragover', e => { if(isFiles(e) && !$('main').hidden) e.preven
 addEventListener('dragleave', e => { if(!isFiles(e)) return; if(--dragN<=0){ dragN=0; document.body.classList.remove('dropping'); $('dz').classList.remove('over'); } });
 addEventListener('drop', e => {
   if(!isFiles(e) || $('main').hidden) return; e.preventDefault(); dragN=0; document.body.classList.remove('dropping'); $('dz').classList.remove('over');
-  const fs=[...e.dataTransfer.files].filter(f=>/\.xlsx?$/i.test(f.name));
-  if(!fs.length){ toast('엑셀 파일(.xlsx, .xls)만 넣을 수 있어요'); return; }
+  const all=[...e.dataTransfer.files], fs=all.filter(f=>/\.xlsx?$/i.test(f.name));
+  if(!fs.length){ toast(all.some(f=>/\.(pdf|hwpx?|docx?|pptx?)$/i.test(f.name)) ? '엑셀이 아니에요. 나이스 보기 창의 저장 단추에서 XLS를 골라 다시 받아 주세요' : '엑셀 파일(.xlsx, .xls)만 넣을 수 있어요'); return; }
   if(running){ toast('평어를 다 만든 뒤에 넣어 주세요'); return; }
   importMany(fs);
 });
