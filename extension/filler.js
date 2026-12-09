@@ -167,7 +167,7 @@
     const where = res.area ? ` (${esc(res.area === '자율' ? '자율·자치활동 동아리활동' : res.area + '활동')} 줄)` : '';
     const lines = [`<b>${esc(job.label)}</b> 넣기 끝${where}`, `넣음 ${res.done}명` + (res.skipFull ? ` · 이미 글 있어 건너뜀 ${res.skipFull}명` : '') + (res.skipNone ? ` · 평어 없음 ${res.skipNone}명` : '') + (res.lastSeen ? ` · ${res.lastSeen}번까지` : '')];
     if (res.skipDup && res.skipDup.length) lines.push(`같은 문장이 이미 있어 건너뜀: ${res.skipDup.join(', ')}번`);
-    if (res.over && res.over.length) lines.push(`⚠ 글자 수 한도(${(res.area || res.screen) === '진로' ? '700' : '1,000'}자)를 넘어 안 넣음: ${res.over.join(', ')}번 — 평어를 줄여서 다시 넣으세요`);
+    if (res.over && res.over.length) lines.push(`⚠ 나이스 입력 범위를 넘어 안 넣음: ${res.over.join(', ')}번 — 평어를 줄여서 다시 넣으세요`);
     if (res.check.length) lines.push(`⚠ 들어갔는지 확인: ${res.check.join(', ')}번`);
     lines.push('화면에서 확인한 뒤 나이스 [저장]을 직접 누르세요.');
     show(lines.join('<br>'), true);

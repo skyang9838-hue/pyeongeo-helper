@@ -39,7 +39,8 @@
   }
   // 나이스 바이트 (한글 3, 영문·숫자·공백·줄바꿈 1)
   const bytes = t => { let b = 0; for (const ch of t) b += ch.charCodeAt(0) < 128 ? 1 : 3; return b; };
-  const LIMIT = { '자율': 3000, '진로': 2100 };   // 기재요령: 5~6학년 자율·동아리 통합 1,000자, 진로 700자 (학년 단위)
+  // 2026 기재요령(참고7): 창체·교과·행발 특기사항은 글자 수 제한 없음 (시스템 입력 범위 안). 2025의 1,000자·700자 한도는 없어짐 → 확장에서 막지 않는다
+  const LIMIT = {};
   const norm = s => String(s || '').replace(/\s+/g, '');
 
   const digits = v => { const m = String(v == null ? '' : v).match(/\d+/); return m ? +m[0] : null; };
