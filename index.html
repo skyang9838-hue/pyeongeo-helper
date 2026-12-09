@@ -190,6 +190,15 @@ table.g{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
 .t.wait::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--line2);margin-right:8px;vertical-align:middle}
 .meta{display:flex;gap:10px;font-size:12px;color:var(--sub);margin-top:5px;font-variant-numeric:tabular-nums}
 .meta .w{color:var(--warn);font-weight:700}
+/* 평어 직접 고치기 (12/9) */
+.t.ed{border-radius:6px;margin:-3px -6px;padding:3px 6px;cursor:text;outline:1px dashed transparent;transition:outline-color .15s,background .15s}
+.t.ed:hover{outline-color:var(--line2)}
+.t.ed:focus{outline:2px solid var(--ink);background:var(--paper)}
+.meta .fix{color:var(--ink);font-weight:800}
+.meta .fix::before{content:"✎ "}
+.meta .fixw[hidden]{display:none}
+.rowact button[hidden]{display:none}
+.rowact button[hidden]+button{border-left:0}
 
 .g tr.working td{background:var(--accent-soft)!important}
 .g tr.working td.no{box-shadow:inset 3px 0 0 var(--accent);color:var(--accent)}
@@ -590,7 +599,7 @@ body.scrolled .tab .pbar{bottom:4px}
 
     <div class="more">
       <details class="std panel" id="stdBox"><summary>이 과목 성취기준·평가기준 보기</summary><div class="stdlist" id="stdList"></div></details>
-      <details class="std panel" id="howBox"><summary>쓰는 법 자세히</summary><div class="howlist"><div><b class="n">1</b><div><h4>◎○△ 넣기</h4><p>번호마다 성취기준별 ◎○△를 누르거나, 맨 위 <b>전체</b> 줄로 반 전체를 한 번에 채운 뒤 다른 학생만 바꿔요. 나이스 성적조회 › <b>개인별성적조회</b>에서 영역 교과평가로 조회하고 전체 체크해 받은 엑셀 <b>하나</b>면 반 전체·전 과목이 한 번에 들어가요. 과목별 [교과평가(교과별)] 엑셀도 <b>나이스 파일 넣기</b>로 넣을 수 있어요. 과목별 파일을 <b>여러 개 한꺼번에</b> 고르거나 화면에 끌어다 놓으면 과목마다(전담은 반마다) 알아서 채워요. 파일 이름은 바꾸지 않아도 돼요. 파일 안의 학년·반 제목과 성취기준 문장으로 알아봐요.</p></div></div><div><b class="n">2</b><div><h4>평어 만들기</h4><p>한 번 누르면 ◎○△가 들어간 과목을 모두 만들어요(담임). 번호 차례로 성취기준을 고르고 문장을 써요. 성취기준이 2개보다 많은 과목은 학생마다 2개만 골라 2문장으로 쓰고, 반 안에서 영역이 고르게 돌아가요. 학생 칸을 눌러 직접 고르면 고른 것 + 자동 1개로 늘 2문장이에요. 마음에 안 들면 <b>다른 문장</b>.</p></div></div><div><b class="n">3</b><div><h4>나이스에 넣기</h4><p>번호 옆 <b>복사</b>로 한 명씩, <b>이 과목 평어 복사</b>로 반 전체 평어를 번호 차례로 한 줄씩 복사해요. 나이스 성적 › 학생평가 › <b>학기말종합의견</b>에서 학기 2·과목을 고르고 조회한 뒤 첫 학생의 학기말 종합의견 칸에 붙여 넣고 저장하세요. 교과학습발달상황은 따로 입력하는 곳이 아니라 학기말종합의견을 모아 보여 주는 화면이에요. 생기부 기재요령은 AI로 만든 문장을 그대로 넣지 말라고 하니, 붙이기 전에 학생마다 읽고 고쳐 주세요. 바이트는 나이스 방식(한글 3, 영문·숫자·공백 1)으로 셌어요.</p></div></div></div></details>
+      <details class="std panel" id="howBox"><summary>쓰는 법 자세히</summary><div class="howlist"><div><b class="n">1</b><div><h4>◎○△ 넣기</h4><p>번호마다 성취기준별 ◎○△를 누르거나, 맨 위 <b>전체</b> 줄로 반 전체를 한 번에 채운 뒤 다른 학생만 바꿔요. 나이스 성적조회 › <b>개인별성적조회</b>에서 영역 교과평가로 조회하고 전체 체크해 받은 엑셀 <b>하나</b>면 반 전체·전 과목이 한 번에 들어가요. 과목별 [교과평가(교과별)] 엑셀도 <b>나이스 파일 넣기</b>로 넣을 수 있어요. 과목별 파일을 <b>여러 개 한꺼번에</b> 고르거나 화면에 끌어다 놓으면 과목마다(전담은 반마다) 알아서 채워요. 파일 이름은 바꾸지 않아도 돼요. 파일 안의 학년·반 제목과 성취기준 문장으로 알아봐요.</p></div></div><div><b class="n">2</b><div><h4>평어 만들기</h4><p>한 번 누르면 ◎○△가 들어간 과목을 모두 만들어요(담임). 번호 차례로 성취기준을 고르고 문장을 써요. 성취기준이 2개보다 많은 과목은 학생마다 2개만 골라 2문장으로 쓰고, 반 안에서 영역이 고르게 돌아가요. 학생 칸을 눌러 직접 고르면 고른 것 + 자동 1개로 늘 2문장이에요. 마음에 안 들면 <b>다른 문장</b>. 평어 글을 <b>눌러서 바로 고칠</b> 수도 있어요. 고친 글은 이 컴퓨터에 자동 저장되고, 다시 만들어도 그대로 남아요. 고친 학생은 <b>원래대로</b>로 돌릴 수 있어요.</p></div></div><div><b class="n">3</b><div><h4>나이스에 넣기</h4><p>번호 옆 <b>복사</b>로 한 명씩, <b>이 과목 평어 복사</b>로 반 전체 평어를 번호 차례로 한 줄씩 복사해요. 나이스 성적 › 학생평가 › <b>학기말종합의견</b>에서 학기 2·과목을 고르고 조회한 뒤 첫 학생의 학기말 종합의견 칸에 붙여 넣고 저장하세요. 교과학습발달상황은 따로 입력하는 곳이 아니라 학기말종합의견을 모아 보여 주는 화면이에요. 생기부 기재요령은 AI로 만든 문장을 그대로 넣지 말라고 하니, 붙이기 전에 학생마다 읽고 고쳐 주세요. 바이트는 나이스 방식(한글 3, 영문·숫자·공백 1)으로 셌어요.</p></div></div></div></details>
     </div>
 
     <div class="scroll panel"><table class="g" id="grid"></table></div>
@@ -751,9 +760,21 @@ function assign(){
   return {pick, use};
 }
 function ungen(){ if(S.gen) S.gen[subj().name]=false; }
-function textOf(n, pick){
+function baseText(n, pick){
   const s=subj(), m=marks(n);
   return chosen(n).map(i => s.items[i].v[m[i]][pick[n][i]]).join(' ');
+}
+/* 직접 고친 평어 (12/9 사용자: 교과·창체 모두, 자동 저장, 다시 만들어도 지킴). 원래 평어가 있을 때만 쓴다 */
+function editOf(n){ const e=((S.edit||{})[subj().name]||{})[n]; return typeof e==='string' ? e : null; }
+function textOf(n, pick){ const t=baseText(n, pick); if(!t) return t; const e=editOf(n); return e!==null ? e : t; }
+function txtHTML(n, t, ed, extra){
+  const fixed=editOf(n)!==null;
+  return `<div class="t${ed?' ed':''}"${ed?` contenteditable="plaintext-only" spellcheck="false" data-ed="${n}" title="눌러서 고칠 수 있어요 (Enter·다른 곳 누르면 저장, Esc 취소)"`:''}>${esc(t)}</div><div class="meta"><span data-len="${n}">${t.length}자 · ${neisBytes(t)}바이트</span><span class="fixw" data-fix="${n}"${fixed?'':' hidden'}>· <span class="fix">고침</span></span>${extra||''}</div>`;
+}
+function actHTML(n, altTitle){
+  const fixed=editOf(n)!==null;
+  // 두 버튼을 늘 두고 숨김만 바꾼다 (편집을 마치며 누른 버튼이 다시 그리기로 사라지지 않게)
+  return `<span class="rowact"><button data-orig="${n}" title="고치기 전 평어로 돌려요"${fixed?'':' hidden'}><svg><use href="#i-reset"/></svg>원래대로</button><button data-alt="${n}" title="${altTitle}"${fixed?' hidden':''}><svg><use href="#i-reset"/></svg>다른 문장</button><button data-copy="${n}" title="이 학생 평어 복사"><svg><use href="#i-copy"/></svg>복사</button></span>`;
 }
 // 자동으로 고른 성취기준: 직접 고른 게 없고, ◎○△ 있는 것 중 일부만 들어갈 때 (전부 들어가면 표시 안 함)
 function autoOf(n){ const s=subj(), m=marks(n), o=ownEff(n), ch=chosen(n), mk=m.slice(0,s.items.length).filter(x=>x>=0).length; return ch.length && ch.length<mk ? ch.filter(i=>!o.includes(i)) : []; }
@@ -796,8 +817,8 @@ function render(){
     const m=marks(n), t=textOf(n,pick), miss=m.filter(x=>x<0).length, own=ownEff(n), au=autoOf(n);
     const show = gen && t;
     h += `<tr data-r="${n}" class="${gen&&!t?'skip':''}"><td class="no">${n}</td>${s.items.map((it,i)=>`<td class="lv${own.includes(i)?' own':(au.includes(i)?' auto':'')}" data-c="${esc(it.code)}" data-on="${n}" data-oi="${i}" title="빈 곳을 누르면 이 학생 평어에 꼭 넣을 성취기준으로 골라요 (${MAXS}개 넘으면 먼저 고른 것이 빠져요)">${segHTML(m[i],`data-n="${n}" data-i="${i}"`)}</td>`).join('')}
-      <td class="txt">${show?`<div class="t">${esc(t)}</div><div class="meta">${t.length}자 · ${neisBytes(t)}바이트${ownTag(n)}${miss?` · <span class="w">${miss}개 안 고름</span>`:''}</div>`:(gen&&!t ? `<div class="t skip">◎○△가 없어 건너뛰었어요</div>` : `<div class="t ${t?'wait':'empty'}">${t?'평어 만들기를 누르면 나와요':'◎○△를 누르세요'}</div>`)}</td>
-      <td class="act">${show?`<span class="rowact"><button data-alt="${n}" title="같은 ◎○△로 다른 문장"><svg><use href="#i-reset"/></svg>다른 문장</button><button data-copy="${n}" title="이 학생 평어 복사"><svg><use href="#i-copy"/></svg>복사</button></span>`:''}</td></tr>`;
+      <td class="txt">${show?txtHTML(n, t, ready, ownTag(n)+(miss?` · <span class="w">${miss}개 안 고름</span>`:'')):(gen&&!t ? `<div class="t skip">◎○△가 없어 건너뛰었어요</div>` : `<div class="t ${t?'wait':'empty'}">${t?'평어 만들기를 누르면 나와요':'◎○△를 누르세요'}</div>`)}</td>
+      <td class="act">${show?actHTML(n,'같은 ◎○△로 다른 문장'):''}</td></tr>`;
   }
   h += `</tbody>`;
   }
@@ -829,8 +850,8 @@ function ccHTML(gen, pick){
     }).join('');
     const show = gen && t;
     h += `<tr data-r="${n}"><td class="no">${n}</td><td class="ccpick">${slots}${au.length?`<div class="ccauto">자동: ${au.map(i=>esc(s.items[i].code)).join(' · ')}</div>`:''}</td>
-      <td class="txt">${show?`<div class="t">${esc(t)}</div><div class="meta">${t.length}자 · ${neisBytes(t)}바이트</div>`:`<div class="t wait">평어 만들기를 누르면 나와요</div>`}</td>
-      <td class="act">${show?`<span class="rowact"><button data-alt="${n}" title="같은 활동으로 다른 문장"><svg><use href="#i-reset"/></svg>다른 문장</button><button data-copy="${n}" title="이 학생 평어 복사"><svg><use href="#i-copy"/></svg>복사</button></span>`:''}</td></tr>`;
+      <td class="txt">${show?txtHTML(n, t, gen && !running, ''):`<div class="t wait">평어 만들기를 누르면 나와요</div>`}</td>
+      <td class="act">${show?actHTML(n,'같은 활동으로 다른 문장'):''}</td></tr>`;
   }
   return h + `</tbody>`;
 }
@@ -865,7 +886,44 @@ function bind(pick){
   $('grid').querySelectorAll('[data-alt]').forEach(b => b.onclick = () => {
     const n=b.dataset.alt; S.salt[s.name] ||= {}; S.salt[s.name][n]=(S.salt[s.name][n]||0)+1; save(); render();
   });
+  bindEdit(s, pick);
   $('grid').querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(textOf(+b.dataset.copy, pick), `${b.dataset.copy}번 복사했어요`));
+}
+/* 평어 글을 눌러 바로 고치기. 다른 곳을 누르거나 Enter면 저장(이 컴퓨터 브라우저에 자동 저장), Esc는 취소. 비우면 원래대로 */
+function bindEdit(s, pick){
+  const g=$('grid');
+  // 그 학생 줄만 고친다 (표 전체를 다시 그리지 않음 → 누르던 버튼·다음 편집 칸이 그대로)
+  const refreshRow = n => {
+    const t=textOf(n,pick), el=g.querySelector(`[data-ed="${n}"]`), fixed=editOf(n)!==null;
+    if(el && document.activeElement!==el) el.textContent=t;
+    const len=g.querySelector(`[data-len="${n}"]`); if(len) len.textContent=`${t.length}자 · ${neisBytes(t)}바이트`;
+    const fx=g.querySelector(`[data-fix="${n}"]`); if(fx) fx.hidden=!fixed;
+    const o=g.querySelector(`[data-orig="${n}"]`), a=g.querySelector(`[data-alt="${n}"]`);
+    if(o) o.hidden=!fixed; if(a) a.hidden=fixed;
+  };
+  g.querySelectorAll('[data-ed]').forEach(el => {
+    const n=+el.dataset.ed, clean=()=>el.innerText.replace(/\s+/g,' ').trim();
+    el.onkeydown = e => {
+      if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); el.blur(); }
+      else if(e.key==='Escape'){ el.__cancel=true; el.blur(); }
+    };
+    el.oninput = () => { const t=clean(), m=g.querySelector(`[data-len="${n}"]`); if(m) m.textContent=`${t.length}자 · ${neisBytes(t)}바이트`; };
+    el.onblur = () => {
+      if(el.__cancel){ el.__cancel=false; refreshRow(n); return; }   // Esc: 글·글자 수 모두 고치기 전으로
+      const t=clean(), base=baseText(n,pick), was=editOf(n);
+      S.edit ||= {}; const E=S.edit[s.name] ||= {};
+      if(!t || t===base) delete E[n]; else E[n]=t;
+      const now=editOf(n);
+      refreshRow(n);   // 비웠거나 원래와 같아도 화면은 실제 평어로
+      if(now===was) return;
+      save();
+      toast(now===null ? `${n}번 원래 평어로 돌렸어요` : `${n}번 고친 평어를 저장했어요 (다시 만들어도 그대로 남아요)`);
+    };
+  });
+  g.querySelectorAll('[data-orig]').forEach(b => b.onclick = () => {
+    const n=+b.dataset.orig; if(S.edit && S.edit[s.name]) delete S.edit[s.name][n];
+    save(); refreshRow(n); toast(`${n}번 원래 평어로 돌렸어요`);
+  });
 }
 async function copy(text, msg){
   try{ await navigator.clipboard.writeText(text); }
@@ -1188,7 +1246,7 @@ $('resetBtn').onclick = () => {
     b.classList.add('armed'); b.textContent=`${S.subj} 비울까요? 한 번 더`; return; }
   clearTimeout(resetArmed); resetArmed=0; b.classList.remove('armed'); b.innerHTML='<svg><use href="#i-reset"/></svg>초기화';
   const n=S.subj; if(S.marks) delete S.marks[n]; if(S.salt) delete S.salt[n]; if(S.gen) S.gen[n]=false; if(S.focus) delete S.focus[n]; if(S.own) delete S.own[n];
-  if(S.off) delete S.off[n]; if(S.ccMax) delete S.ccMax[n];
+  if(S.off) delete S.off[n]; if(S.ccMax) delete S.ccMax[n]; if(S.edit) delete S.edit[n];
   save(); render(); toast(isCC() ? `${n} 활동 고르기와 평어를 처음으로 돌렸어요` : `${n} ◎○△와 평어를 비웠어요`);
 };
 

@@ -1,10 +1,11 @@
 const $ = id => document.getElementById(id);
-const CC = { '자율': 1, '동아리': 1, '진로': 1 };
+// 창체 탭 이름 → 영역 ('자율·자치'처럼 이름이 달라도 앞글자로 알아봄)
+const ccKey = n => /^자율/.test(n) ? '자율' : /^진로/.test(n) ? '진로' : /^동아리/.test(n) ? '동아리' : null;
 const GUIDE = {
   교과: '나이스 <b>학급담임 › 성적 › 학기말종합의견</b>에서 과목을 고르고 조회한 뒤, <b>1번 학생 칸을 누르고</b> 여기서 [넣기].',
-  자율: '나이스 <b>학급담임 › 창의적체험활동</b>의 자율활동 특기사항 화면에서 <b>1번 학생 칸을 누르고</b> [넣기]. 1학기 글 뒤에 이어 써요.',
-  진로: '나이스 <b>학급담임 › 창의적체험활동</b>의 진로활동 특기사항 화면에서 <b>1번 학생 칸을 누르고</b> [넣기]. 1학기 글 뒤에 이어 써요.',
-  동아리: '나이스 <b>동아리담임</b> 메뉴의 동아리활동 특기사항 화면에서 <b>첫 학생 칸을 누르고</b> [넣기]. 줄 순서가 번호 순서와 같은지 먼저 보세요.',
+  자율: '나이스 <b>학급담임 › 창의적체험활동 › 학생부자료기록</b>에서 조회한 뒤 <b>아무 학생의 특기사항 칸을 누르고</b> [넣기]. 학생마다 <b>자율·자치활동 동아리활동</b> 줄에만, 1학기 글 뒤에 이어 써요.',
+  진로: '나이스 <b>학급담임 › 창의적체험활동 › 학생부자료기록</b>에서 조회한 뒤 <b>아무 학생의 특기사항 칸을 누르고</b> [넣기]. 학생마다 <b>진로활동</b> 줄에만, 1학기 글 뒤에 이어 써요.',
+  동아리: '나이스 <b>동아리담임 › 창의적체험활동 › 동아리활동관리</b>의 <b>학생부자료기록</b> 탭에서 조회한 뒤 <b>아무 학생의 특기사항 칸을 누르고</b> [넣기]. 번호 칸을 읽어 그 번호 학생에게 넣고, 다른 반 학생 줄은 건너뛰어요. 동아리 특기사항은 학생부에 자동으로 안 들어가니, 저장한 뒤 학급담임 학생부자료기록의 [동아리특기사항가져오기]로 이어 붙여요.',
 };
 let data = null, pref = {};
 
@@ -13,9 +14,9 @@ function setMode(m) { [...$('mode').children].forEach(b => b.classList.toggle('o
 function getMode() { return ($('mode').querySelector('.on') || {}).dataset?.m || 'empty'; }
 function fill() {
   const t = cur(), p = pref[t.name] || {};
-  setMode(p.mode || (CC[t.name] ? 'append' : 'empty'));
+  setMode(p.mode || (ccKey(t.name) ? 'append' : 'empty'));
   $('tabs').value = p.tabs ?? 0; $('wait').value = p.wait ?? 160;
-  $('guide').innerHTML = GUIDE[CC[t.name] ? t.name : '교과'] + '<br>저장은 넣은 뒤 화면을 보고 <b>직접</b> 누르세요.';
+  $('guide').innerHTML = GUIDE[ccKey(t.name) || '교과'] + '<br>저장은 넣은 뒤 화면을 보고 <b>직접</b> 누르세요.';
 }
 function remember() {
   const t = cur(); pref[t.name] = { mode: getMode(), tabs: +$('tabs').value || 0, wait: +$('wait').value || 160 };
@@ -41,7 +42,7 @@ $('go').onclick = async () => {
   const t = cur(), from = Math.max(1, +$('from').value || 1), N = data.num || Math.max(...t.rows.map(r => r.n));
   const map = Object.fromEntries(t.rows.map(r => [r.n, r.text]));
   const list = []; for (let n = from; n <= N; n++) list.push({ n, text: map[n] || '' });
-  const job = { label: `${data.grade}-${data.cls} ${t.name}`, list, mode: getMode(), tabs: +$('tabs').value || 0, wait: +$('wait').value || 160, limit: +$('limit').value || 0 };
+  const job = { label: `${data.grade}-${data.cls} ${t.name}`, tab: ccKey(t.name) || t.name, grade: data.grade, cls: data.cls, list, mode: getMode(), tabs: +$('tabs').value || 0, wait: +$('wait').value || 160, limit: +$('limit').value || 0 };
   remember();
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab) return;
