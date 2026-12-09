@@ -167,7 +167,7 @@
     const where = res.area ? ` (${esc(res.area === '자율' ? '자율·자치활동 동아리활동' : res.area + '활동')} 줄)` : '';
     const lines = [`<b>${esc(job.label)}</b> 넣기 끝${where}`, `넣음 ${res.done}명` + (res.skipFull ? ` · 이미 글 있어 건너뜀 ${res.skipFull}명` : '') + (res.skipNone ? ` · 평어 없음 ${res.skipNone}명` : '') + (res.lastSeen ? ` · ${res.lastSeen}번까지` : '')];
     if (res.skipDup && res.skipDup.length) lines.push(`같은 문장이 이미 있어 건너뜀: ${res.skipDup.join(', ')}번`);
-    if (res.over && res.over.length) lines.push(`⚠ 글자 수 한도(${res.area === '진로' ? '700' : '1,000'}자)를 넘어 안 넣음: ${res.over.join(', ')}번 — 평어를 줄여서 다시 넣으세요`);
+    if (res.over && res.over.length) lines.push(`⚠ 글자 수 한도(${(res.area || res.screen) === '진로' ? '700' : '1,000'}자)를 넘어 안 넣음: ${res.over.join(', ')}번 — 평어를 줄여서 다시 넣으세요`);
     if (res.check.length) lines.push(`⚠ 들어갔는지 확인: ${res.check.join(', ')}번`);
     lines.push('화면에서 확인한 뒤 나이스 [저장]을 직접 누르세요.');
     show(lines.join('<br>'), true);
@@ -181,12 +181,13 @@
     // 창체(자율·진로·동아리)는 칸 옮겨 다니기 방식으로 넣으면 엉뚱한 줄에 들어간다 (창체는 학생 한 명이 여러 줄, 동아리는 첫 숫자 칸이 학년) → 멈춤
     if (job.tab === '자율' || job.tab === '진로' || job.tab === '동아리') {
       running = false;
-      const where = job.tab === '동아리' ? '동아리담임 › 동아리활동관리 › 학생부자료기록 탭' : '학급담임 › 창의적체험활동 › 학생부자료기록';
+      const where = job.tab === '동아리' ? '동아리담임 › 동아리활동관리 › 학생부자료기록 탭' : job.tab === '진로' ? '학급담임 › 창의적체험활동 › 진로활동관리' : '학급담임 › 창의적체험활동 › 자율·자치활동(자율활동)관리';
       show(`<b>${esc(job.label)}</b> 넣지 않았어요<br>⚠ 나이스 표를 알아보지 못했어요. ${where}에서 [조회]한 뒤, 표 안의 <b>특기사항 칸</b>을 누르고 다시 [넣기]를 눌러 주세요.`, true);
       return;
     }
     const { label, list, mode, tabs, limit, wait = 160 } = job;   // list: [{n, text}] 번호 차례, text 없으면 건너뜀
     let el = focused();
+    if (!el) { running = false; show(`<b>${esc(job.label)}</b> 넣지 않았어요<br>⚠ 나이스 표를 알아보지 못했어요. [조회]한 뒤 표 안의 글 칸을 누르고 다시 [넣기]를 눌러 주세요.`, true); return; }
     const col = leftOf(el), res = { done: 0, skipFull: 0, skipNone: 0, check: [], stoppedAt: null };
     const todo = limit ? list.slice(0, limit) : list;
     const byNo = Object.fromEntries(list.map(x => [x.n, x.text])), lastNo = list.length ? list[list.length - 1].n : 0;
@@ -231,11 +232,17 @@
     chrome.storage.local.set({ lastRun: { ...res, label, at: Date.now() } });
   }
 
+  // 마지막으로 누른 표 칸 시각 (팝업을 열면 나이스 표가 편집을 닫아 포커스가 빠지므로, 최근에 표 칸을 누른 프레임이면 답한다)
+  let gridAt = 0;
+  const markCell = e => { if (cellOf(e.target)) gridAt = Date.now(); };
+  addEventListener('pointerdown', markCell, true);
+  addEventListener('focusin', markCell, true);
   chrome.runtime.onMessage.addListener((m, _s, reply) => {
     if (!m || m.type !== 'PY_FILL') return false;
     if (running) { reply({ busy: true }); return false; }
     // 이 프레임에 누른 "표 안의" 글 칸이 없으면 답하지 않음 (다른 프레임 몫. 메뉴 검색창 같은 데 잘못 넣지 않게 표 칸만)
-    const f = focused(); if (!f || !cellOf(f)) return false;
+    const f = focused();
+    if (!(f && cellOf(f)) && !(gridAt && Date.now() - gridAt < 30 * 60 * 1000)) return false;
     reply({ started: true, frame: location.href });
     run(m.job);
     return false;

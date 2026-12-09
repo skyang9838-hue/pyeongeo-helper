@@ -50,8 +50,24 @@
     return true;
   }
   // 누른 칸 → 그리드, 열 이름, 시작 줄, 번호 열
+  // 12/9 실제 크롬: 칸을 누른 뒤 확장 팝업을 열면 나이스 표가 편집을 닫아 포커스가 칸에서 빠진다 (창체·동아리 화면)
+  //   → 마지막으로 누른 표 칸을 기억해 두고, 포커스가 없으면 그 칸(또는 그때 알아본 표)을 쓴다
+  let lastCell = null, lastL = null;
+  const rememberCell = e => {
+    const c = e.target && e.target.closest && e.target.closest('[role="gridcell"]'); if (!c) return;
+    lastCell = c; try { const L = locateFrom(c); if (L) lastL = L; } catch (err) { }
+  };
+  addEventListener('pointerdown', rememberCell, true);
+  addEventListener('focusin', rememberCell, true);
+  const shown = g => { try { const d = document.querySelector('[data-ndid="uuid-' + g.uuid + '"]') || document.querySelector('[data-ndid="' + g.uuid + '"]'); return !!(d && d.offsetWidth); } catch (e) { return false; } };
   function locate() {
-    const el = document.activeElement;
+    const a = document.activeElement;
+    let L = a && a.closest && a.closest('[role="gridcell"]') ? locateFrom(a) : null;
+    if (!L && lastCell && lastCell.isConnected) L = locateFrom(lastCell);
+    if (!L && lastL && shown(lastL.g)) L = lastL;
+    return L;
+  }
+  function locateFrom(el) {
     const f = findGrid(el); if (!f) return null;
     const { g } = f;
     const cell = el.closest('[role="gridcell"]'), row = cell && cell.closest('[role="row"]');
@@ -75,7 +91,7 @@
     let start = -1;
     try { start = g.getEditRowIndex(); } catch (e) { }
     if (!(start >= 0)) try { start = g.getSelectedRowIndex(); } catch (e) { }
-    if (!(start >= 0)) return null;
+    if (!(start >= 0)) start = 0;   // 넣기는 어차피 첫 줄부터 훑는다. 번호 열 찾기에만 씀
     // 번호 열: 데이터 열 이름 clsNo가 있으면 그것 (동아리담임 학생부자료 화면은 번호 앞에 학년 칸 '6'이 있어 첫 숫자 칸이 학년이다)
     let numCol = -1;
     try { for (let c = 0; c < g.detail.cellCount; c++) { const cc = g.detail.getColumn(c); if (cc && cc.columnName === 'clsNo') { numCol = c; break; } } } catch (e) { }
@@ -107,6 +123,19 @@
     return sentences(text).filter(x => !have.has(norm(x))).join(' ');
   }
   // 화면에 맞지 않는 탭이면 이유를 돌려준다 (넣지 않음)
+  // 학급담임 › 창의적체험활동 › 자율·자치활동(자율활동)관리 / 진로활동관리 화면: 학생 한 명에 한 줄, 영역 이름 열은 없고
+  //   코드 열 actScCd가 모든 줄에서 같다 (자율 20, 진로 14). 12/9 실제 화면(els_sdlce00_m00, els_sdlce04_m00)에서 확인
+  function screenArea(L) {
+    if (L.ac.name || !L.ac.code) return null;
+    let names = []; try { names = L.g.dataSet.getColumnNames() || []; } catch (e) { }
+    if (names.includes('clubActDptNm')) return null;
+    const n = L.g.dataSet.getRowCount(); if (!n) return null;
+    const a = areaOf(L.g, 0, L.ac);
+    if (a !== '자율' && a !== '진로') return null;
+    for (let i = 1; i < n; i++) if (areaOf(L.g, i, L.ac) !== a) return null;
+    return a;
+  }
+  const SCREEN = { '자율': '자율·자치활동(자율활동)관리', '진로': '진로활동관리' };
   function mismatch(L, tab) {
     let names = []; try { names = L.g.dataSet.getColumnNames() || []; } catch (e) { }
     if (names.includes('clubActDptNm') && tab !== '동아리') return `이 화면은 동아리담임 동아리활동 학생부자료예요. 동아리 탭을 골라 넣어 주세요.`;
@@ -114,7 +143,10 @@
     const hasArea = !!L.ac.name;   // 동아리담임 학생부자료 표에도 actScCd(코드)는 있다 → 영역 이름 열이 있어야 창체 학생부자료기록 표
     if (hasArea && !CC[tab]) return `이 화면은 창체 학생부자료기록이에요. '${tab}' 평어는 학급담임 › 성적 › 학기말종합의견 화면에서 넣어 주세요.`;
     if (hasArea && tab === '동아리') return `동아리 평어는 이 화면이 아니라 동아리담임 메뉴의 동아리활동 특기사항 화면에서 넣어 주세요. 그다음 이 화면의 [동아리특기사항가져오기]로 이어 붙여요.`;
-    if (!hasArea && (tab === '자율' || tab === '진로')) return `'${tab}' 평어는 학급담임 › 창의적체험활동 › 학생부자료기록 화면에서 넣어 주세요. (지금 화면에는 영역 구분 줄이 없어요)`;
+    const one = screenArea(L);
+    if (one && !CC[tab]) return `이 화면은 창체 ${SCREEN[one]} 화면이에요. '${tab}' 평어는 학급담임 › 성적 › 학기말종합의견 화면에서 넣어 주세요.`;
+    if (one && (tab === '자율' || tab === '진로') && tab !== one) return `이 화면은 ${SCREEN[one]} 화면이에요. 확장에서 '${one}' 탭을 고르거나, '${tab}' 평어는 ${SCREEN[tab]} 화면에서 넣어 주세요.`;
+    if (!hasArea && !one && (tab === '자율' || tab === '진로')) return `'${tab}' 평어는 학급담임 › 창의적체험활동 › ${SCREEN[tab]} 화면(또는 학생부자료기록)에서 넣어 주세요.`;
     // 교과: 나이스 화면에서 고른 과목(보이는 콤보 글)이 확장에서 고른 과목과 다르면 막는다 (수학을 조회해 놓고 국어를 넣는 일)
     if (!CC[tab]) { const on = screenSubjects(); if (on.length && !on.includes(tab)) return `나이스 화면은 '${on[0]}' 과목이에요. 확장에서 '${on[0]}'을(를) 고르거나, 나이스에서 '${tab}'을(를) 조회한 뒤 넣어 주세요.`; }
     return null;
@@ -124,14 +156,18 @@
     const L = locate(); if (!L) return { ok: false };
     const why = mismatch(L, job.tab || '');
     if (why) return { ok: false, stop: true, why };
-    const { g, col, numCol, ac } = L;
+    const { g, numCol, ac } = L;
+    let col = L.col;
+    // 창체 특기사항 열이 있으면 늘 그 열에 (진로활동관리는 옆에 '희망분야' 글 칸도 있어 그걸 눌러도 특기사항에 들어가게)
+    try { if ((g.dataSet.getColumnNames() || []).includes('speclActSpablMteCn')) col = 'speclActSpablMteCn'; } catch (e) { }
     const area = ac.name ? job.tab : null;   // 창체 학생부자료기록 표면 이 영역 줄에만
+    const one = screenArea(L);               // 자율활동관리·진로활동관리 화면이면 그 영역 (한 줄씩)
     const { list, mode, limit } = job;
     const byNo = Object.fromEntries(list.map(x => [x.n, x.text]));
     const firstNo = list.length ? list[0].n : 1, lastNo = list.length ? list[list.length - 1].n : 0;
-    const max = area ? LIMIT[area] : 0;
+    const max = area ? LIMIT[area] : one ? LIMIT[one] : 0;
     try { document.activeElement && document.activeElement.blur && document.activeElement.blur(); } catch (e) { }
-    const res = { done: 0, skipFull: 0, skipNone: 0, skipDup: [], over: [], check: [], rows: 0, lastSeen: null, area, firstRow: -1 };
+    const res = { done: 0, skipFull: 0, skipNone: 0, skipDup: [], over: [], check: [], rows: 0, lastSeen: null, area, screen: one, firstRow: -1 };
     const n = g.dataSet.getRowCount();
     // 어느 표든 맨 첫 줄부터 훑는다 (누른 줄이 몇째 학생이든, 다른 반 줄이 섞여 있든 상관없게). 범위 밖 번호는 그 줄만 건너뜀
     const seen = new Set();
